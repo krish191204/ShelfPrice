@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shelf Price for Clothing Shops</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EDF1EE;--surface:#fff;--ink:#14302B;--mute:#566B66;--line:#CBD6D1;--tag:#F2C94C;--tagink:#3A2F00;--bad:#B3261E;--good:#1E7A4F;--warn:#8F5600;--c2:#4E7A70;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1A18;--surface:#162623;--ink:#E6F0EC;--mute:#93A8A2;--line:#2B403B;--tag:#E2B93B;--tagink:#2A2100;--bad:#FF8A80;--good:#6FD3A0;--warn:#F2B35A;--c2:#7FB0A4;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1A18;--surface:#162623;--ink:#E6F0EC;--mute:#93A8A2;--line:#2B403B;--tag:#E2B93B;--tagink:#2A2100;--bad:#FF8A80;--good:#6FD3A0;--warn:#F2B35A;--c2:#7FB0A4;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.45}
+main{max-width:1100px;margin:0 auto;padding:24px 18px 60px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 6px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:18px;margin:26px 0 10px;font-weight:600}
+.lede,.mute{color:var(--mute)}
+.lede{margin:0 0 20px;max-width:60ch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.narrow{max-width:420px;margin:0 auto}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);margin-bottom:12px}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;width:100%;min-width:0}
+input:focus-visible,select:focus-visible,button:focus-visible,tr[tabindex]:focus-visible{outline:2px solid var(--c2);outline-offset:1px}
+.btn{font:inherit;font-weight:600;background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:9px 16px;cursor:pointer}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs .btn{flex:1}
+.tabs .btn.off{background:none;color:var(--ink);border:1px solid var(--line)}
+.err{color:var(--bad);font-size:13px;min-height:18px;margin:4px 0 10px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.top .r{display:flex;gap:8px;align-items:center}
+.req{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0}
+.req div{border-left:4px solid var(--tag);padding-left:10px;font-size:13px}
+.req code{font-size:12px;color:var(--mute);word-break:break-word}
+.files{margin:10px 0;font-size:14px}.files li{margin:2px 0}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.sum div{border-left:4px solid var(--tag);padding:2px 0 2px 12px}
+.sum b{display:block;font-size:26px;font-weight:800}.sum span{color:var(--mute);font-size:13px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%}
+th{font-size:12px;font-weight:600;color:var(--mute);text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tr.click{cursor:pointer}tr.click:hover td{background:color-mix(in srgb,var(--tag) 14%,transparent)}
+.pn{font-weight:600;background:none;border:0;color:var(--ink);cursor:pointer;font:inherit;font-weight:600;text-align:left;padding:0;text-decoration:underline;text-decoration-color:var(--tag);text-decoration-thickness:3px;text-underline-offset:3px}
+.rk{font-weight:800;color:var(--mute);width:36px}
+.mini{display:inline-block;height:8px;border-radius:4px;background:var(--c2);vertical-align:middle}
+.st{font-weight:600;font-size:13px;white-space:nowrap}.st.bad{color:var(--bad)}.st.warn{color:var(--warn)}.st.good{color:var(--good)}
+.tag{display:inline-block;background:var(--tag);color:var(--tagink);font-weight:800;font-size:20px;padding:3px 12px 3px 18px;clip-path:polygon(10px 0,100% 0,100% 100%,10px 100%,0 50%)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:14px 0}
+.grid3 b{display:block;font-size:22px;font-weight:800}.grid3 span{font-size:13px;color:var(--mute)}
+.advice{margin:12px 0 0;padding:12px 14px;border-left:4px solid var(--tag);background:var(--bg);border-radius:0 8px 8px 0}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.hot{font-size:11px;font-weight:800;background:var(--tag);color:var(--tagink);border-radius:4px;padding:1px 6px;margin-left:6px}
+.steps{color:var(--mute);font-size:13px;margin-bottom:6px}.big{font-size:22px;font-weight:600;margin:0 0 4px}.row{display:flex;gap:8px;margin-top:6px}.row .btn{flex:1}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Shelf Price</h1>
+<p class="lede" id="lede">Pricing advice for clothing shops. Upload your sales, see what sells best, and find the products where a discount could earn you more profit.</p>
+
+<section id="v-auth" class="panel narrow">
+  <div class="tabs"><button class="btn" id="t-in">Log in</button><button class="btn off" id="t-up">Sign up</button></div>
+  <label class="f">Shop name<input id="a-shop" autocomplete="username"></label>
+  <label class="f">Password<input id="a-pw" type="password" autocomplete="current-password"></label>
+  <label class="f" id="a-c" hidden>Confirm password<input id="a-pw2" type="password" autocomplete="new-password"></label>
+  <div class="err" id="a-err" role="alert"></div>
+  <button class="btn" id="a-go" style="width:100%">Log in</button>
+  <p class="mute" style="font-size:12px;margin:12px 0 0">Your account and uploaded data are saved in your shop’s MongoDB database. Passwords are hashed, never saved as typed.</p>
+</section>
+
+<section id="v-setup" class="panel narrow" hidden>
+  <div class="steps" id="st-n"></div>
+  <p class="big" id="st-q"></p>
+  <p class="mute" id="st-h" style="margin-top:0"></p>
+  <label class="f"><span id="st-l">Percent (%)</span><input id="st-in" type="number" step="0.5" min="0" max="99"></label>
+  <div class="err" id="st-err" role="alert"></div>
+  <div class="row"><button class="btn ghost" id="st-back">Back</button><button class="btn" id="st-next">Next</button></div>
+</section>
+
+<section id="v-up" hidden>
+  <div class="top"><h2 style="margin:0" id="up-h"></h2><div class="r"><button class="btn ghost" id="out1">Log out</button></div></div>
+  <div class="panel">
+    <p style="margin-top:0">Upload your CSV files. Select both at once. Each file is recognised by its column headings. Any “Total” rows are skipped.</p>
+    <div class="req">
+      <div><b>Product catalog</b><br><code>SKU, Product_Name, Category, Color, Size, Unit_Cost, Retail_Price</code></div>
+      <div><b>Sales log</b><br><code>Order_ID, Sale_Date, SKU, Qty_Sold, Unit_Price, Discount, Status</code></div>
+    </div>
+    <input type="file" id="file" accept=".csv,text/csv" multiple aria-label="Choose CSV files">
+    <ul class="files" id="files"></ul>
+    <div class="err" id="u-err" role="alert"></div>
+    <button class="btn" id="analyse" disabled>Show my best sellers</button>
+  </div>
+</section>
+
+<section id="v-dash" hidden>
+  <div class="top"><h2 style="margin:0" id="d-h"></h2><div class="r"><button class="btn" id="xl">Download XLSX report</button><button class="btn ghost" id="re">Upload new files</button><button class="btn ghost" id="out2">Log out</button></div></div>
+  <div class="err" id="xl-msg" role="alert"></div>
+  <div class="panel">
+    <div class="sum" id="sum"></div>
+    <h2 style="margin-top:20px">Your numbers</h2>
+    <div class="set">
+      <label class="f">Overhead cost ($)<input type="number" step="100" min="0" id="s-oc"></label>
+      <label class="f">Target margin (%)<input type="number" step="1" id="s-tg"></label>
+      <label class="f">Lowest margin accepted (%)<input type="number" step="1" id="s-min"></label>
+    </div>
+  </div>
+  <div id="detail" class="panel" style="margin-top:18px" hidden></div>
+  <h2>Best sellers, ranked by units sold</h2>
+  <div class="scroll"><table><thead><tr><th>#</th><th>Product (click for details)</th><th>Category</th><th>Units sold</th><th></th><th>Revenue</th><th>Margin</th><th>Price check</th></tr></thead><tbody id="rank"></tbody></table></div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const money=v=>(v<0?"−$":"$")+Math.abs(v).toLocaleString("en",{maximumFractionDigits:0});
+const pct=v=>(v*100).toFixed(1)+"%";
+const mem={};
+const store={get(k){try{const v=localStorage.getItem(k);return v==null?(mem[k]??null):v}catch(e){return mem[k]??null}},
+ set(k,v){mem[k]=v;try{localStorage.setItem(k,v)}catch(e){}}};
+const sess={get(){try{return sessionStorage.getItem("sp_sess")}catch(e){return mem._s||null}},
+ set(v){mem._s=v;try{v?sessionStorage.setItem("sp_sess",v):sessionStorage.removeItem("sp_sess")}catch(e){}}};
+const API="/api";let TOKEN=null;try{TOKEN=sessionStorage.getItem("sp_tok")}catch(e){}
+async function api(method,path,body){const r=await fetch(API+path,{method,headers:{"Content-Type":"application/json",...(TOKEN?{Authorization:"Bearer "+TOKEN}:{})},body:body?JSON.stringify(body):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Server error");return j}
+let svT;const saveUser=u=>{clearTimeout(svT);svT=setTimeout(()=>api("PUT","/settings",{oc:u.set.oc,tg:u.set.tg,min:u.set.min}).catch(()=>{}),400)};
+const key=n=>n.trim().toLowerCase();
+async function hash(pw,salt){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+":"+pw));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+
+let me=null,data=null,pending={},mode="in",A=null,S={oc:0,oh:0,tg:55,min:35},step=0,openP=null;
+const ELAST=2;
+
+function show(v){["auth","setup","up","dash"].forEach(x=>$("v-"+x).hidden=x!==v)}
+function setMode(m){mode=m;$("t-in").classList.toggle("off",m!=="in");$("t-up").classList.toggle("off",m!=="up");$("a-c").hidden=m!=="up";$("a-go").textContent=m==="in"?"Log in":"Create shop account";$("a-err").textContent=""}
+$("t-in").onclick=()=>setMode("in");$("t-up").onclick=()=>setMode("up");
+async function authGo(){
+  const name=$("a-shop").value.trim(),pw=$("a-pw").value,e=$("a-err");e.textContent="";
+  if(!name||!pw){e.textContent="Enter your shop name and password.";return}
+  if(mode==="up"){
+    if(pw.length<6){e.textContent="Use a password of at least 6 characters.";return}
+    if(pw!==$("a-pw2").value){e.textContent="The two passwords don’t match.";return}}
+  try{const j=await api("POST",mode==="up"?"/signup":"/login",{shop:name,password:pw});TOKEN=j.token;try{sessionStorage.setItem("sp_tok",TOKEN)}catch(x){}await enter(j.shop)}
+  catch(x){e.textContent=x.message}
+}
+$("a-go").onclick=authGo;["a-shop","a-pw","a-pw2"].forEach(i=>$(i).addEventListener("keydown",e=>{if(e.key==="Enter")authGo()}));
+function logout(){api("POST","/logout").catch(()=>{});TOKEN=null;try{sessionStorage.removeItem("sp_tok")}catch(e){}me=data=A=null;pending={};openP=null;$("a-pw").value=$("a-pw2").value="";$("lede").hidden=false;show("auth")}
+$("out1").onclick=$("out2").onclick=logout;
+async function enter(shop){
+  me={name:shop.name,set:shop.set};$("a-pw").value=$("a-pw2").value="";$("lede").hidden=true;
+  if(!me.set||me.set.oc==null){startSetup();return}
+  S=me.set;
+  let d=null;try{d=await api("GET","/data")}catch(e){}
+  if(d&&d.cat&&d.cat.length&&d.sales&&d.sales.length){data=d;dash()}else toUpload();
+}
+
+/* Setup: one question at a time */
+const Q=[
+ ["oc","What is your estimated overhead cost?","The total amount in dollars for rent, staff, power and other running costs, covering the same dates as your sales file. For example 20000.","","Amount ($)"],
+ ["tg","What margin are you aiming for?","The share of each sale you would like to keep as profit. For example 55.","55"],
+ ["min","What is the lowest margin you will accept?","Anything below this is flagged as priced too low. Must be under your target.","35"]];
+const vals={};
+function startSetup(){step=0;if(me.set){vals.tg=me.set.tg;vals.min=me.set.min}show("setup");showStep()}
+function showStep(){const q=Q[step];$("st-n").textContent=`Step ${step+1} of ${Q.length}`;$("st-q").textContent=q[1];$("st-h").textContent=q[2];
+  $("st-l").textContent=q[4]||"Percent (%)";$("st-in").value=vals[q[0]]??q[3];$("st-err").textContent="";$("st-back").hidden=step===0;$("st-next").textContent=step===Q.length-1?"Save and continue":"Next";$("st-in").focus()}
+function nextStep(){
+  const q=Q[step],v=parseFloat($("st-in").value),e=$("st-err");
+  if(isNaN(v)||v<0||(q[0]!=="oc"&&v>=100)){e.textContent=q[0]==="oc"?"Enter your overhead cost as a dollar amount.":"Enter a number between 0 and 99.";return}
+  
+  if(q[0]==="min"&&v>(vals.tg||0)){e.textContent=`The lowest margin can’t be higher than your target (${vals.tg}%).`;return}
+  vals[q[0]]=v;
+  if(step<Q.length-1){step++;showStep();return}
+  me.set={oc:vals.oc,oh:0,tg:vals.tg,min:vals.min};S=me.set;saveUser(me);toUpload();
+}
+$("st-next").onclick=nextStep;$("st-in").addEventListener("keydown",e=>{if(e.key==="Enter")nextStep()});
+$("st-back").onclick=()=>{vals[Q[step].key||Q[step][0]]=parseFloat($("st-in").value);step--;showStep()};
+
+function toUpload(){pending={};$("files").innerHTML="";$("u-err").textContent="";$("analyse").disabled=true;$("file").value="";$("up-h").textContent="Welcome, "+me.name+". Now upload your sales data.";show("up")}
+$("re").onclick=toUpload;
+
+/* CSV */
+function parseCSV(t){
+  const R=[];let r=[],f="",q=false;t=t.replace(/^\uFEFF/,"");
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c=='"')q=true;else if(c===","){r.push(f);f=""}
+    else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;r.push(f);f="";if(r.some(x=>x.trim()))R.push(r);r=[]}else f+=c}
+  r.push(f);if(r.some(x=>x.trim()))R.push(r);
+  const hi=R.findIndex(a=>a.some(x=>["SKU","Order_ID"].includes(x.trim())));
+  if(hi<0)return null;
+  const h=R[hi].map(x=>x.trim());
+  return R.slice(hi+1)
+    .filter(a=>!a.some(x=>/^\s*(grand\s*|sub\s*)?totals?\b/i.test(x)))
+    .map(a=>Object.fromEntries(h.map((k,i)=>[k,(a[i]||"").trim()])));
+}
+function kind(rows){const h=Object.keys(rows[0]||{});
+  if(h.includes("Qty_Sold")&&h.includes("SKU"))return"sales";
+  if(h.includes("Retail_Price")&&h.includes("Unit_Cost")&&h.includes("SKU"))return"cat";return null}
+$("file").onchange=async e=>{
+  const ul=$("files"),err=$("u-err");err.textContent="";pending={};ul.innerHTML="";
+  const lab={cat:"Product catalog",sales:"Sales log"};
+  for(const f of e.target.files){
+    const rows=parseCSV(await f.text());const k=rows&&rows.length?kind(rows):null;
+    if(k){pending[k]=rows;ul.innerHTML+=`<li>✓ ${esc(f.name)}: ${lab[k]}, ${rows.length} rows</li>`}
+    else ul.innerHTML+=`<li class="st bad">✗ ${esc(f.name)}: not used (columns not recognised)</li>`;
+  }
+  $("analyse").disabled=!(pending.cat&&pending.sales);
+  if($("analyse").disabled)err.textContent="Please include both the product catalog and the sales log.";
+};
+$("analyse").onclick=async()=>{const b=$("analyse"),e=$("u-err");b.disabled=true;e.textContent="Saving to the database…";
+  try{await api("PUT","/data",{cat:pending.cat,sales:pending.sales});data={cat:pending.cat,sales:pending.sales};e.textContent="";dash()}
+  catch(x){e.textContent="Could not save: "+x.message;b.disabled=false}};
+
+/* Analysis */
+const num=v=>{const n=parseFloat(String(v).replace(/[^0-9.\-]/g,""));return isNaN(n)?0:n};
+function analyse(){
+  const V={};
+  data.cat.forEach(c=>{if(!c.SKU||/total/i.test(c.SKU)||num(c.Retail_Price)<=0)return;
+    V[c.SKU]={sku:c.SKU,color:c.Color||"",size:c.Size||"",product:c.Product_Name||c.SKU,category:c.Category||"",cost:num(c.Unit_Cost),price:num(c.Retail_Price),sold:0,rev:0}});
+  data.sales.forEach(s=>{
+    const v=V[s.SKU];if(!v||!/^completed$/i.test(s.Status||"Completed"))return;
+    const q=num(s.Qty_Sold);v.sold+=q;v.rev+=q*(num(s.Unit_Price)||v.price)-num(s.Discount)});
+  const P={};
+  Object.values(V).forEach(v=>{const p=P[v.product]||(P[v.product]={name:v.product,category:v.category,n:0,sold:0,rev:0,cost:0,price:0});
+    p.n++;p.sold+=v.sold;p.rev+=v.rev;p.cost+=v.cost;p.price+=v.price});
+  const ps=Object.values(P).sort((a,b)=>b.sold-a.sold||b.rev-a.rev);
+  ps.forEach((p,i)=>{p.rank=i+1;p.cost/=p.n;p.price/=p.n});
+  const sd=ps.map(p=>p.sold).sort((a,b)=>a-b),h=sd.length>>1,med=sd.length?(sd.length%2?sd[h]:(sd[h-1]+sd[h])/2):0;
+  return{ps,vs:Object.values(V),med};
+}
+function marginAt(p,price){return price>0?(price*(1-S.oh/100)-p.cost)/price:0}
+function bestDiscount(p){
+  if(p.sold<=0)return null;
+  const unit=p.price*(1-S.oh/100)-p.cost,base=p.sold*unit;let best=null;
+  for(const d of [5,10,15,20,25,30]){
+    const step=p.price>=100?5:1,np=Math.round(p.price*(1-d/100)/step)*step;
+    if(np>=p.price||np<=0)continue;
+    const eff=1-np/p.price,m=marginAt(p,np);
+    if(m<S.min/100)continue;
+    const units=p.sold*(1+ELAST*eff),profit=units*(np*(1-S.oh/100)-p.cost);
+    if(profit>base&&(!best||profit>best.profit))best={d:Math.round(eff*100),np,m,units,profit,base,gain:profit-base};
+  }
+  return best;
+}
+function verdict(p){
+  const m=marginAt(p,p.price),hi=m>(S.tg+5)/100;
+  if(m<S.min/100){const dn=1-S.min/100-S.oh/100,need=dn>0.05?Math.ceil(p.cost/dn/5)*5:NaN;
+    return{m,k:"low",st:["Margin too low","bad"],disc:null,
+      adv:`You keep only ${pct(m)} of each sale after overhead, below your ${S.min}% floor. Raise the price to ${isNaN(need)?"a level that covers your costs":"at least "+money(need)}.`}}
+  const slow=A.ps.length>1&&A.med>0&&p.sold<=A.med*0.7;
+  if(slow){const dn=1-S.min/100-S.oh/100,stp=p.price>=100?5:1,fl=dn>0.05?Math.ceil(p.cost/dn/stp-1e-9)*stp:NaN;
+    if(!isNaN(fl)&&fl<p.price){const d=Math.round((1-fl/p.price)*100);
+      return{m,k:"slow",st:["Selling slowly: lower price","warn"],disc:null,sp:fl,slow:{np:fl,d,m:marginAt(p,fl)},
+        adv:`Only ${p.sold} sold, well below your typical product (the middle product sells ${A.med}). Your lowest accepted margin is ${S.min}%, which means the lowest price you can go is ${money(fl)} (${d}% off ${money(p.price)}). Try ${money(fl)} to get it moving, and move back up if sales pick up.`}}
+    return{m,k:"slow",st:["Selling slowly","warn"],disc:null,adv:`Only ${p.sold} sold, well below your typical product, but your price is already at the lowest level that keeps your ${S.min}% minimum margin. A cut would break that floor, so look at display, bundling or buying less of it instead.`}}
+  if(hi){const b=bestDiscount(p);
+    return{m,k:"high",sp:b?b.np:"",st:b?["Margin high: discount","warn"]:["Margin high","good"],disc:b,
+      adv:b?`Your margin of ${pct(m)} is well above your ${S.tg}% target, which leaves room to cut the price. A ${b.d}% discount (${money(p.price)} to ${money(b.np)}) should win enough extra sales to raise total profit by about ${money(b.gain)}, while still keeping ${pct(b.m)} per sale.`
+        :`Your margin of ${pct(m)} is above target, but a discount would not add profit at this sales level, so keep the price.`}}
+  return{m,k:"ok",st:["Healthy margin","good"],disc:null,adv:`A ${pct(m)} margin sits within your target range. No price change needed.`};
+}
+
+/* Render */
+function dash(){
+  $("lede").hidden=true;show("dash");$("d-h").textContent=me.name;
+  [["oc","s-oc"],["tg","s-tg"],["min","s-min"]].forEach(([k,i])=>{$(i).value=S[k];$(i).oninput=e=>{S[k]=parseFloat(e.target.value)||0;me.set=S;saveUser(me);render()}});
+  A=analyse();openP=null;$("detail").hidden=true;render();window.scrollTo(0,0);
+}
+function render(){
+  if(!A)return;
+  const rev=A.ps.reduce((a,p)=>a+p.rev,0),units=A.ps.reduce((a,p)=>a+p.sold,0);
+  S.oh=rev>0?S.oc/rev*100:0;
+  const vs=A.ps.map(p=>verdict(p)),n=vs.filter(v=>v.disc).length,gain=vs.reduce((a,v)=>a+(v.disc?v.disc.gain:0),0);
+  $("sum").innerHTML=`<div><b>${money(rev)}</b><span>Net sales in your file</span></div><div><b>${units}</b><span>Units sold across ${A.ps.length} products</span></div><div><b>${n?money(gain):"–"}</b><span>${n} ${n===1?"product":"products"} where a discount could add profit</span></div><div><b>${vs.filter(v=>v.k==="slow").length}</b><span>products selling slowly</span></div><div><b>${S.oh.toFixed(1)}%</b><span>Overhead as a share of sales (${money(S.oc)} ÷ net sales)</span></div>`;
+  const mx=Math.max(1,...A.ps.map(p=>p.sold));
+  $("rank").innerHTML=A.ps.map((p,i)=>{const v=vs[i];return`<tr class="click" data-p="${esc(p.name)}"><td class="rk">${p.rank}</td><td><button class="pn" data-p="${esc(p.name)}">${esc(p.name)}</button></td><td>${esc(p.category)}</td><td><b>${p.sold}</b></td><td><span class="mini" style="width:${p.sold/mx*110}px"></span></td><td>${money(p.rev)}</td><td>${pct(v.m)}</td><td class="st ${v.st[1]}">${v.st[0]}</td></tr>`}).join("");
+  if(openP)detail(openP);
+}
+$("rank").addEventListener("click",e=>{const t=e.target.closest("[data-p]");if(t){openP=t.dataset.p;detail(openP);$("detail").scrollIntoView({behavior:"smooth",block:"start"})}});
+function detail(name){
+  const p=A.ps.find(x=>x.name===name);if(!p){return}
+  const v=verdict(p),b=v.disc,d=$("detail");d.hidden=false;
+  d.innerHTML=`<div class="top"><h2 style="margin:0">${esc(p.name)} <span class="mute" style="font-weight:400;font-size:14px">rank #${p.rank} of ${A.ps.length}</span></h2><button class="btn ghost" id="close">Close</button></div>
+  <div class="grid3"><div><span>Current price</span><b>${money(p.price)}</b></div><div><span>Your cost</span><b>${money(p.cost)}</b></div><div><span>Margin after overhead</span><b>${pct(v.m)}</b></div><div><span>Units sold</span><b>${p.sold}</b></div></div>
+  <div class="st ${v.st[1]}" style="font-size:16px">${v.st[0]}</div>
+  <p class="advice">${v.adv}</p>
+  ${b?`<div class="grid3"><div><span>Suggested sale price</span><b><span class="tag">${money(b.np)}</span></b></div><div><span>Margin at that price</span><b>${pct(b.m)}</b></div><div><span>Units, now → estimated</span><b>${p.sold} → ${Math.round(b.units)}</b></div><div><span>Profit, now → estimated</span><b>${money(b.base)} → ${money(b.profit)}</b></div></div>
+  <p class="mute" style="font-size:13px">This is an estimate. It assumes every 1% price cut brings about ${ELAST}% more units. Test the discount for a couple of weeks and compare with your real sales.</p>`:""}${v.slow?`<div class="grid3"><div><span>Suggested price</span><b><span class="tag">${money(v.slow.np)}</span></b></div><div><span>Price cut</span><b>${v.slow.d}%</b></div><div><span>Margin at that price</span><b>${pct(v.slow.m)}</b></div></div>`:""}`;
+  $("close").onclick=()=>{openP=null;d.hidden=true};
+}
+/* XLSX report */
+async function exportXlsx(){
+  const msg=$("xl-msg");msg.textContent="";
+  if(!window.XLSX){msg.textContent="The spreadsheet library didn’t load. Check your connection and reload.";return}
+  let dl=null;try{dl=window.claude?await window.claude.use("downloads"):null}catch(e){}
+  if(!dl)dl={save:async({filename,data})=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));a.download=filename;document.body.appendChild(a);a.click();a.remove()}};
+  const rev=A.ps.reduce((a,p)=>a+p.rev,0),units=A.ps.reduce((a,p)=>a+p.sold,0),R=S.oh/100;
+  const vd=A.ps.map(p=>verdict(p)),gain=vd.reduce((a,v)=>a+(v.disc?v.disc.gain:0),0);
+  const r2=x=>Math.round(x*100)/100,plain=h=>String(h).replace(/\s+/g," ");
+  const sum=[["Shelf Price report"],["Shop",me.name],["Created",new Date().toISOString().slice(0,10)],[],
+   ["Overhead cost ($)",S.oc],["Overhead as share of net sales",rev>0?S.oc/rev:0],["Target margin",S.tg/100],["Lowest margin accepted",S.min/100],[],
+   ["Net sales ($)",r2(rev)],["Units sold",units],["Products",A.ps.length],["Products selling slowly",vd.filter(v=>v.k==="slow").length],["Products where a discount could add profit",vd.filter(v=>v.disc).length],["Estimated extra profit from those discounts ($)",r2(gain)],[],
+   ["Note","Overhead is spread across products in proportion to their sales. Discount estimates assume each 1% price cut brings about "+ELAST+"% more units."]];
+  const prod=[["Rank","Product","Category","Units sold","Net sales ($)","Price ($)","Cost ($)","Overhead share ($)","Profit ($)","Margin","Price check","Suggested sale price ($)","Est. units at sale price","Est. profit change ($)","Advice"]];
+  A.ps.forEach((p,i)=>{const v=vd[i],b=v.disc,oh=p.rev*R;prod.push([p.rank,p.name,p.category,p.sold,r2(p.rev),r2(p.price),r2(p.cost),r2(oh),r2(p.rev-p.cost*p.sold-oh),v.m,v.st[0],v.sp||"",b?Math.round(b.units):"",b?r2(b.gain):"",plain(v.adv)])});
+  const vr=[["SKU","Product","Color","Size","Price ($)","Cost ($)","Units sold","Net sales ($)","Profit ($)","Margin"]];
+  A.vs.slice().sort((a,b)=>b.sold-a.sold).forEach(v=>{const oh=v.rev*R;vr.push([v.sku,v.product,v.color,v.size,v.price,v.cost,v.sold,r2(v.rev),r2(v.rev-v.cost*v.sold-oh),marginAt(v,v.price)])});
+  const wb=XLSX.utils.book_new();
+  const add=(rows,name,w,pc,mc)=>{const ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=w.map(x=>({wch:x}));
+    (pc||[]).forEach(c=>{for(let r=1;r<rows.length;r++){const a=ws[XLSX.utils.encode_cell({r,c})];if(a&&typeof a.v==="number")a.z="0.0%"}});
+    XLSX.utils.book_append_sheet(wb,ws,name);return ws};
+  const ws1=add(sum,"Summary",[46,60],[]);[[5,1],[6,1],[7,1]].forEach(([r,c])=>{const a=ws1[XLSX.utils.encode_cell({r,c})];if(a)a.z="0.0%"});
+  add(prod,"Products",[6,28,12,10,13,10,10,14,11,9,22,16,14,14,90],[9]);
+  add(vr,"By size and color",[20,28,10,8,10,10,10,13,11,9],[9]);
+  const buf=XLSX.write(wb,{bookType:"xlsx",type:"array"});
+  try{await dl.save({filename:"shelf-price-report-"+(me.name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"shop")+".xlsx",data:buf})}
+  catch(e){if(e&&e.code!=="declined")msg.textContent="The report couldn’t be saved ("+(e.code||"error")+")."}
+}
+$("xl").onclick=exportXlsx;
+(async()=>{if(TOKEN){try{await enter((await api("GET","/me")).shop);return}catch(e){}}show("auth")})();
+</script>
+</body>
+</html>

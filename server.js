@@ -1,0 +1,87 @@
+require("dotenv").config();
+const express = require("express");
+const crypto = require("crypto");
+const { MongoClient } = require("mongodb");
+
+const cfg = require("./config");
+const URI = cfg.MONGODB_URI || process.env.MONGODB_URI;
+if (!URI) { console.error("连接字符串是空的 / MONGODB_URI is empty. 请打开 config.js，把 MongoDB 连接字符串粘贴到 MONGODB_URI 的引号里。"); process.exit(1); }
+
+const CAT = ["SKU","Product_Name","Category","Color","Size","Unit_Cost","Retail_Price"];
+const SALES = ["Order_ID","Sale_Date","SKU","Qty_Sold","Unit_Price","Discount","Status"];
+const clean = (rows, cols) => rows.slice(0, 200000).map(r => Object.fromEntries(cols.map(c => [c, String(r && r[c] != null ? r[c] : "").slice(0, 200)])));
+const scrypt = (pw, salt) => new Promise((res, rej) => crypto.scrypt(pw, salt, 64, (e, k) => e ? rej(e) : res(k.toString("hex"))));
+const keyOf = n => String(n || "").trim().toLowerCase();
+
+(async () => {
+  const client = await MongoClient.connect(URI);
+  const db = client.db(cfg.DB_NAME || process.env.DB_NAME || "shelfprice");
+  const shops = db.collection("shops"), sessions = db.collection("sessions"),
+        products = db.collection("products"), sales = db.collection("sales");
+  await shops.createIndex({ key: 1 }, { unique: true });
+  await sessions.createIndex({ createdAt: 1 }, { expireAfterSeconds: 7 * 86400 });
+  await sessions.createIndex({ token: 1 });
+  await products.createIndex({ shopKey: 1 });
+  await sales.createIndex({ shopKey: 1 });
+
+  const app = express();
+  app.use(express.json({ limit: "30mb" }));
+  app.use(express.static(__dirname + "/public"));
+
+  const wrap = fn => (req, res) => fn(req, res).catch(e => { console.error(e); res.status(500).json({ error: "Server error" }); });
+  const shopOut = s => ({ name: s.name, set: s.settings || null });
+  const newSession = async key => { const token = crypto.randomBytes(32).toString("hex"); await sessions.insertOne({ token, key, createdAt: new Date() }); return token; };
+  const auth = async (req, res, next) => {
+    const t = (req.headers.authorization || "").replace("Bearer ", "");
+    const s = t && await sessions.findOne({ token: t });
+    if (!s) return res.status(401).json({ error: "Please log in again." });
+    req.key = s.key; req.token = t; next();
+  };
+
+  app.post("/api/signup", wrap(async (req, res) => {
+    const { shop, password } = req.body || {}, key = keyOf(shop);
+    if (!key || typeof password !== "string" || password.length < 6) return res.status(400).json({ error: "Enter a shop name and a password of at least 6 characters." });
+    if (await shops.findOne({ key })) return res.status(409).json({ error: "That shop name is already taken. Try logging in." });
+    const salt = crypto.randomBytes(16).toString("hex");
+    const doc = { key, name: String(shop).trim().slice(0, 80), salt, hash: await scrypt(password, salt), settings: null, createdAt: new Date() };
+    await shops.insertOne(doc);
+    res.json({ token: await newSession(key), shop: shopOut(doc) });
+  }));
+
+  app.post("/api/login", wrap(async (req, res) => {
+    const { shop, password } = req.body || {}, s = await shops.findOne({ key: keyOf(shop) });
+    if (!s || typeof password !== "string" || await scrypt(password, s.salt) !== s.hash) return res.status(401).json({ error: "Shop name or password is wrong." });
+    res.json({ token: await newSession(s.key), shop: shopOut(s) });
+  }));
+
+  app.post("/api/logout", auth, wrap(async (req, res) => { await sessions.deleteOne({ token: req.token }); res.json({ ok: true }); }));
+
+  app.get("/api/me", auth, wrap(async (req, res) => res.json({ shop: shopOut(await shops.findOne({ key: req.key })) })));
+
+  app.put("/api/settings", auth, wrap(async (req, res) => {
+    const { oc, tg, min } = req.body || {}, n = v => (Number.isFinite(+v) && +v >= 0 ? +v : null);
+    if (n(oc) === null || n(tg) === null || n(min) === null || tg >= 100 || min >= 100) return res.status(400).json({ error: "Invalid settings." });
+    await shops.updateOne({ key: req.key }, { $set: { settings: { oc: +oc, tg: +tg, min: +min } } });
+    res.json({ ok: true });
+  }));
+
+  app.put("/api/data", auth, wrap(async (req, res) => {
+    const { cat, sales: sl } = req.body || {};
+    if (!Array.isArray(cat) || !Array.isArray(sl)) return res.status(400).json({ error: "Send both the catalog and the sales log." });
+    const now = new Date(), shopKey = req.key;
+    await Promise.all([products.deleteMany({ shopKey }), sales.deleteMany({ shopKey })]);
+    const c = clean(cat, CAT).map(r => ({ ...r, shopKey, uploadedAt: now }));
+    const s = clean(sl, SALES).map(r => ({ ...r, shopKey, uploadedAt: now }));
+    if (c.length) await products.insertMany(c);
+    for (let i = 0; i < s.length; i += 10000) await sales.insertMany(s.slice(i, i + 10000));
+    res.json({ ok: true, products: c.length, sales: s.length });
+  }));
+
+  app.get("/api/data", auth, wrap(async (req, res) => {
+    const proj = { projection: { _id: 0, shopKey: 0, uploadedAt: 0 } };
+    res.json({ cat: await products.find({ shopKey: req.key }, proj).toArray(), sales: await sales.find({ shopKey: req.key }, proj).toArray() });
+  }));
+
+  const port = cfg.PORT || process.env.PORT || 3000;
+  app.listen(port, () => console.log("Shelf Price running at http://localhost:" + port));
+})().catch(e => { console.error("Could not start:", e.message); process.exit(1); });
