@@ -1,33 +1,33 @@
-# Shelf Price 服装店系统（MongoDB 版）使用说明
+# Shelf Price for clothing shops (MongoDB)
 
-## 第 1 步：安装 Node.js
-到 https://nodejs.org 下载并安装（选 LTS 版本）。
+## Step 1: Install Node.js
+Download and install Node.js from https://nodejs.org (choose the LTS version).
 
-## 第 2 步：拿到 MongoDB 连接字符串
-1. 登录 https://www.mongodb.com/atlas ，创建一个免费集群。
-2. 点 Database → Connect → Drivers，复制那一串以 `mongodb+srv://` 开头的字符串。
-3. 把字符串里的 `<password>` 换成你自己的数据库密码。
-4. 在 Atlas 的 Network Access 里添加你的 IP（测试时可选“允许所有 IP”）。
+## Step 2: Get a MongoDB connection string
+1. Sign in at https://www.mongodb.com/atlas and create a free cluster.
+2. Open Database → Connect → Drivers, and copy the string that starts with `mongodb+srv://`.
+3. Replace `<password>` in that string with your database password.
+4. In Atlas, under Network Access, add your IP address. For a quick test you can allow access from anywhere.
 
-## 第 3 步：把字符串放进 config.js（唯一要改的地方）
-用记事本打开本文件夹里的 `config.js`，找到这一行：
+## Step 3: Put the string in config.js (the only file you need to edit)
+Open `config.js` in this folder and find this line:
 
     MONGODB_URI: "",
 
-把连接字符串粘贴在两个引号中间，例如：
+Paste the connection string between the quotes, for example:
 
     MONGODB_URI: "mongodb+srv://shop:abc12345@cluster0.xxxxx.mongodb.net/",
 
-保存文件。
+Save the file.
 
-## 第 4 步：运行
-在本文件夹打开终端（命令行），依次输入：
+## Step 4: Run
+In this folder, open a terminal and run:
 
     npm install
     npm start
 
-然后在浏览器打开 http://localhost:3000
+Then open http://localhost:3000 in your browser.
 
-## 数据保存在哪里
-数据库 shelfprice 里会自动建立：shops（账号和设置）、products（商品）、sales（销售记录）、sessions（登录状态）。
-重新上传 CSV 会替换这个店铺原来的商品和销售数据。
+## Where the data is stored
+The `shelfprice` database creates these collections automatically: `shops` (accounts and settings), `products`, `sales`, and `sessions` (login state).
+Uploading a new CSV replaces that shop’s existing products and sales.
