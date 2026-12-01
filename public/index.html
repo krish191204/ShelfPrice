@@ -21,7 +21,7 @@ h2{font-size:18px;margin:26px 0 10px;font-weight:600}
 .narrow{max-width:420px;margin:0 auto}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);margin-bottom:12px}
 input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;width:100%;min-width:0}
-input:focus-visible,select:focus-visible,button:focus-visible,tr[tabindex]:focus-visible{outline:2px solid var(--c2);outline-offset:1px}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,tr[tabindex]:focus-visible{outline:2px solid var(--c2);outline-offset:2px}
 .btn{font:inherit;font-weight:600;background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:9px 16px;cursor:pointer}
 .btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
 .tabs{display:flex;gap:8px;margin-bottom:14px}
@@ -35,22 +35,35 @@ input:focus-visible,select:focus-visible,button:focus-visible,tr[tabindex]:focus
 .req code{font-size:12px;color:var(--mute);word-break:break-word}
 .files{margin:10px 0;font-size:14px}.files li{margin:2px 0}
 .sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
-.sum div{border-left:4px solid var(--tag);padding:2px 0 2px 12px}
-.sum b{display:block;font-size:26px;font-weight:800}.sum span{color:var(--mute);font-size:13px}
+.sum div{min-width:0;border-left:4px solid var(--tag);padding:2px 0 2px 12px}
+.sum b{display:block;font-size:26px;font-weight:800;overflow-wrap:anywhere}.sum span{color:var(--mute);font-size:13px}
 .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 table{border-collapse:collapse;width:100%}
-th{font-size:12px;font-weight:600;color:var(--mute);text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:15px;font-weight:600;color:var(--mute);text-align:left;padding:12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
 tr:last-child td{border-bottom:0}
 tr.click{cursor:pointer}tr.click:hover td{background:color-mix(in srgb,var(--tag) 14%,transparent)}
-.pn{font-weight:600;background:none;border:0;color:var(--ink);cursor:pointer;font:inherit;font-weight:600;text-align:left;padding:0;text-decoration:underline;text-decoration-color:var(--tag);text-decoration-thickness:3px;text-underline-offset:3px}
+.pn{font-weight:600;background:none;border:0;color:var(--ink);cursor:pointer;font:inherit;font-weight:600;text-align:left;padding:4px 0;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-decoration-color:var(--tag);text-decoration-thickness:3px;text-underline-offset:3px}
 .rk{font-weight:800;color:var(--mute);width:36px}
 .mini{display:inline-block;height:8px;border-radius:4px;background:var(--c2);vertical-align:middle}
 .st{font-weight:600;font-size:13px;white-space:nowrap}.st.bad{color:var(--bad)}.st.warn{color:var(--warn)}.st.good{color:var(--good)}
 .tag{display:inline-block;background:var(--tag);color:var(--tagink);font-weight:800;font-size:20px;padding:3px 12px 3px 18px;clip-path:polygon(10px 0,100% 0,100% 100%,10px 100%,0 50%)}
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:14px 0}
-.grid3 b{display:block;font-size:22px;font-weight:800}.grid3 span{font-size:13px;color:var(--mute)}
+.grid3 div{min-width:0}
+.grid3 b{display:block;font-size:22px;font-weight:800;overflow-wrap:anywhere}.grid3 span{font-size:13px;color:var(--mute)}
 .advice{margin:12px 0 0;padding:12px 14px;border-left:4px solid var(--tag);background:var(--bg);border-radius:0 8px 8px 0}
+.decision{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:2px 0 4px}
+.decision .advice,.limit{margin:0;max-width:62ch}
+.rank-note{font-weight:400;font-size:15px}
+.check{margin-top:8px;padding-top:12px;border-top:1px solid var(--line)}
+.check summary{font-weight:600;cursor:pointer}
+.check-body{margin-top:10px}
+.check-body p{margin:0 0 8px;max-width:68ch}
+.check-body dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px 16px;margin:0}
+.check-body dt{color:var(--mute);font-size:15px}
+.check-body dd{margin:0;font-weight:600}
+#v-dash .btn{min-height:44px}
+#v-dash .sum span,#v-dash .grid3 span,#v-dash label.f,#v-dash .st{font-size:15px}
 .set{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .hot{font-size:11px;font-weight:800;background:var(--tag);color:var(--tagink);border-radius:4px;padding:1px 6px;margin-left:6px}
 .steps{color:var(--mute);font-size:13px;margin-bottom:6px}.big{font-size:22px;font-weight:600;margin:0 0 4px}.row{display:flex;gap:8px;margin-top:6px}.row .btn{flex:1}
@@ -115,6 +128,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:color-mix(in srgb,var(--tag
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="stats.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -279,16 +293,80 @@ function render(){
   $("rank").innerHTML=A.ps.map((p,i)=>{const v=vs[i];return`<tr class="click" data-p="${esc(p.name)}"><td class="rk">${p.rank}</td><td><button class="pn" data-p="${esc(p.name)}">${esc(p.name)}</button></td><td>${esc(p.category)}</td><td><b>${p.sold}</b></td><td><span class="mini" style="width:${p.sold/mx*110}px"></span></td><td>${money(p.rev)}</td><td>${pct(v.m)}</td><td class="st ${v.st[1]}">${v.st[0]}</td></tr>`}).join("");
   if(openP)detail(openP);
 }
-$("rank").addEventListener("click",e=>{const t=e.target.closest("[data-p]");if(t){openP=t.dataset.p;detail(openP);$("detail").scrollIntoView({behavior:"smooth",block:"start"})}});
+$("rank").addEventListener("click",e=>{const t=e.target.closest("[data-p]");if(t){openP=t.dataset.p;detail(openP);$("detail").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})}});
+function productSales(name){
+  const sku={};
+  data.cat.forEach(c=>{
+    if(!c.SKU||/total/i.test(c.SKU)||num(c.Retail_Price)<=0)return;
+    sku[c.SKU]=c.Product_Name||c.SKU;
+  });
+  const rows=[];
+  data.sales.forEach(s=>{
+    if(sku[s.SKU]!==name)return;
+    if(!/^completed$/i.test(s.Status||"Completed"))return;
+    rows.push({price:num(s.Unit_Price),qty:num(s.Qty_Sold)});
+  });
+  return rows;
+}
+function demandFor(p){
+  if(!window.ShelfStats||!A)return null;
+  const rev=A.ps.reduce((a,x)=>a+x.rev,0);
+  try{
+    return ShelfStats.evaluate({
+      rows:productSales(p.name),
+      cost:p.cost,
+      listPrice:p.price,
+      overheadShare:(Number(S.oh)||0)/100,
+      minMargin:(Number(S.min)||0)/100,
+      productRevenue:p.rev,
+      totalRevenue:rev
+    });
+  }catch(e){return null}
+}
+function moneyExact(v){
+  if(v==null||!isFinite(v))return "–";
+  const digits=Math.abs(v-Math.round(v))<0.001?0:2;
+  return (v<0?"−$":"$")+Math.abs(v).toLocaleString("en",{minimumFractionDigits:digits,maximumFractionDigits:digits});
+}
+function pText(p){
+  if(p==null||!isFinite(p))return "–";
+  if(p>0&&p<0.001)return "&lt; 0.001";
+  return String(Math.round(p*1000)/1000);
+}
+function fact(label,value){return `<div><dt>${label}</dt><dd>${value}</dd></div>`}
+function checkCopy(check){return check.sentence+(check.returnsDropped?" Returns were left out of this check.":"")}
+function disclosure(v,check){
+  if(!check)return "";
+  const grid=v.disc?v.disc.np:null;
+  const bits=[];
+  if(check.iqrDropped>0)bits.push("<p>Extreme prices were left out of this check.</p>");
+  if(check.accepted&&grid!=null&&Math.abs(grid-check.price)>=0.5)bits.push(`<p>A fixed demand response of 2% more units per 1% price cut would suggest ${money(grid)}.</p>`);
+  const facts=[fact("Sales used",String(check.n)),fact("Different prices",String(check.distinctPrices))];
+  if(check.priceMin!=null)facts.push(fact("Lowest price",moneyExact(check.priceMin)));
+  if(check.priceMedian!=null)facts.push(fact("Typical price",moneyExact(check.priceMedian)));
+  if(check.priceMax!=null)facts.push(fact("Highest price",moneyExact(check.priceMax)));
+  if(check.priceSd!=null)facts.push(fact("Price spread",moneyExact(check.priceSd)));
+  if(check.realizedPrice!=null)facts.push(fact("Realized selling price",moneyExact(check.realizedPrice)));
+  if(check.listPrice!=null)facts.push(fact("Catalog price",moneyExact(check.listPrice)));
+  if(check.revenueShare!=null)facts.push(fact("Share of sales",pct(check.revenueShare)));
+  if(check.b!=null)facts.push(fact("Elasticity",String(Math.round(check.b*100)/100)));
+  if(check.se!=null)facts.push(fact("Standard error",check.se>0&&check.se<0.0001?"&lt; 0.0001":String(Math.round(check.se*10000)/10000)));
+  if(check.p!=null)facts.push(fact("p-value",pText(check.p)));
+  if(check.r2!=null)facts.push(fact("R-squared",String(Math.round(check.r2*1000)/1000)));
+  return `<details class="check"><summary>How this price was checked</summary><div class="check-body">${bits.join("")}<dl>${facts.join("")}</dl></div></details>`;
+}
 function detail(name){
   const p=A.ps.find(x=>x.name===name);if(!p){return}
-  const v=verdict(p),b=v.disc,d=$("detail");d.hidden=false;
-  d.innerHTML=`<div class="top"><h2 style="margin:0">${esc(p.name)} <span class="mute" style="font-weight:400;font-size:14px">rank #${p.rank} of ${A.ps.length}</span></h2><button class="btn ghost" id="close">Close</button></div>
+  const v=verdict(p),d=$("detail");d.hidden=false;
+  const check=demandFor(p);
+  const today=v.disc?v.disc.np:(v.slow?v.slow.np:null);
+  const decision=check&&check.accepted
+    ?`<div class="decision"><span class="tag">${money(check.price)}</span><p class="advice">${esc(checkCopy(check))}</p></div>`
+    :`<div class="decision">${today!=null?`<span class="tag">${money(today)}</span>`:""}<p class="advice">${esc(v.adv)}</p>${check?`<p class="limit">${esc(checkCopy(check))}</p>`:""}</div>`;
+  d.innerHTML=`<div class="top"><h2 style="margin:0">${esc(p.name)} <span class="mute rank-note">rank #${p.rank} of ${A.ps.length}</span></h2><button class="btn ghost" id="close">Close</button></div>
+  ${decision}
   <div class="grid3"><div><span>Current price</span><b>${money(p.price)}</b></div><div><span>Your cost</span><b>${money(p.cost)}</b></div><div><span>Margin after overhead</span><b>${pct(v.m)}</b></div><div><span>Units sold</span><b>${p.sold}</b></div></div>
-  <div class="st ${v.st[1]}" style="font-size:16px">${v.st[0]}</div>
-  <p class="advice">${v.adv}</p>
-  ${b?`<div class="grid3"><div><span>Suggested sale price</span><b><span class="tag">${money(b.np)}</span></b></div><div><span>Margin at that price</span><b>${pct(b.m)}</b></div><div><span>Units, now → estimated</span><b>${p.sold} → ${Math.round(b.units)}</b></div><div><span>Profit, now → estimated</span><b>${money(b.base)} → ${money(b.profit)}</b></div></div>
-  <p class="mute" style="font-size:13px">This is an estimate. It assumes every 1% price cut brings about ${ELAST}% more units. Test the discount for a couple of weeks and compare with your real sales.</p>`:""}${v.slow?`<div class="grid3"><div><span>Suggested price</span><b><span class="tag">${money(v.slow.np)}</span></b></div><div><span>Price cut</span><b>${v.slow.d}%</b></div><div><span>Margin at that price</span><b>${pct(v.slow.m)}</b></div></div>`:""}`;
+  ${disclosure(v,check)}`;
   $("close").onclick=()=>{openP=null;d.hidden=true};
 }
 /* XLSX report */
@@ -315,6 +393,18 @@ async function exportXlsx(){
   const ws1=add(sum,"Summary",[46,60],[]);[[5,1],[6,1],[7,1]].forEach(([r,c])=>{const a=ws1[XLSX.utils.encode_cell({r,c})];if(a)a.z="0.0%"});
   add(prod,"Products",[6,28,12,10,13,10,10,14,11,9,22,16,14,14,90],[9]);
   add(vr,"By size and color",[20,28,10,8,10,10,10,13,11,9],[9]);
+  const priceCheck=[["Product","Sales used","Different prices","Lowest price ($)","Median price ($)","Highest price ($)","Price standard deviation ($)","Realized selling price ($)","Catalog price ($)","Revenue share","Elasticity","Elasticity standard error","p-value","R-squared","Checked price ($)","Note"]];
+  const sheetNum=v=>v==null||!isFinite(v)?"":Math.round(v*10000)/10000;
+  A.ps.forEach(p=>{
+    const c=demandFor(p),vv=verdict(p);
+    if(!c){priceCheck.push([p.name,"","","","","","","","","","","","","","","Price check could not be calculated."]);return}
+    const grid=vv.disc?vv.disc.np:null;
+    const note=[c.sentence];
+    if(c.returnsDropped)note.push("Returns were left out of this check.");
+    if(c.accepted&&grid!=null&&Math.abs(grid-c.price)>=0.5)note.push("A fixed demand response of 2% more units per 1% price cut would suggest "+money(grid)+".");
+    priceCheck.push([p.name,c.n,c.distinctPrices,sheetNum(c.priceMin),sheetNum(c.priceMedian),sheetNum(c.priceMax),sheetNum(c.priceSd),sheetNum(c.realizedPrice),sheetNum(c.listPrice),c.revenueShare==null?"":c.revenueShare,sheetNum(c.b),sheetNum(c.se),c.p==null?"":(c.p>0&&c.p<0.001?"< 0.001":Math.round(c.p*1000)/1000),sheetNum(c.r2),c.accepted?c.price:"",note.join(" ")]);
+  });
+  add(priceCheck,"Price check",[28,12,16,16,16,16,26,24,16,14,12,26,12,12,16,90],[9]);
   const buf=XLSX.write(wb,{bookType:"xlsx",type:"array"});
   try{await dl.save({filename:"shelf-price-report-"+(me.name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"shop")+".xlsx",data:buf})}
   catch(e){if(e&&e.code!=="declined")msg.textContent="The report couldn’t be saved ("+(e.code||"error")+")."}
