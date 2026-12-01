@@ -19,11 +19,14 @@ server   server.js          Express
 | File | Role |
 | --- | --- |
 | `server.js` | HTTP, passwords, sessions, and storage. No pricing math. |
-| `public/index.html` | The whole screen, CSV parsing, and the rank-table rules. |
-| `public/stats.js` | The second price, from the shop's own sales. Loaded in the browser and required by the tests. |
+| `public/index.html` | The whole screen, the rank table, restock quantities, and the spreadsheet. |
+| `public/advice.js` | The price to charge for one size. |
+| `public/report.js` | The formatted workbook. |
+| `public/stats.js` | The fitted slope, used only when the sales file supports it. |
+| `python/clean.py` | Turns an uploaded CSV into catalog or sales rows. |
 | `config.js` | `MONGODB_URI`, `DB_NAME` (`shelfprice`), `PORT` (`3000`). The URI in this file wins over `MONGODB_URI` in the environment when the file value is non-empty. |
 
-There is no build step and no front-end framework. SheetJS is loaded from a CDN only when a spreadsheet is downloaded. Dependencies are Express 4, the MongoDB driver 6, and dotenv.
+There is no build step and no front-end framework. ExcelJS is loaded from a CDN only when a spreadsheet is downloaded. Dependencies are Express 4, the MongoDB driver 6, ExcelJS 4 (for the workbook tests), and dotenv. Python 3 is used only to clean an upload.
 
 ## Startup
 
@@ -32,10 +35,10 @@ There is no build step and no front-end framework. SheetJS is loaded from a CDN 
 1. The process exits immediately if `MONGODB_URI` is empty.
 2. It tries `MongoClient.connect` with an 8 second server-selection timeout.
 3. On success it uses database `shelfprice` and ensures indexes.
-4. On failure it logs the error, builds four in-memory collections with the same methods the routes use, and still calls `listen`. `GET /api/status` then returns `{ "storage": "memory" }`. A successful connection returns `{ "storage": "mongodb" }`.
+4. On failure it logs the error, builds in-memory collections with the same methods the routes use, and still calls `listen`. `GET /api/status` then returns `{ "storage": "memory" }`. A successful connection returns `{ "storage": "mongodb" }`.
 5. Anything else thrown during startup prints `Could not start:` and exits.
 
-Memory mode is process-local. Stopping the server drops those accounts and uploads. The login note on the page changes when `/api/status` reports memory.
+Memory mode is process-local. Stopping the server drops those accounts and uploads. `/api/status` reports `memory` or `mongodb`.
 
 Indexes, created on both backends (`createIndex` is a no-op in memory):
 
@@ -96,9 +99,9 @@ Editing a dashboard number updates the table immediately and writes settings aft
 
 ## CSV
 
-`parseCSV` strips a leading BOM, understands quotes and commas inside quotes, and finds the header row by an exact cell `SKU` or `Order_ID`. Rows whose cells look like a total, subtotal, or grand total are dropped. There is no column alias: `cost` is not `Unit_Cost`.
+On upload, the browser sends the file text to `POST /api/clean`. `python/clean.py` reads it. The header can sit under a title line. A short fixed list maps ordinary names onto the fields above: `cost` and `unit cost` to `Unit_Cost`, `price` and `rrp` to `Retail_Price`, `qty` and `quantity` to `Qty_Sold`, plus `name`, `colour`, `date`, `order`, `discount`, and `status`. A row is dropped only as `total`, `blank`, `bad-number`, or, in the catalog, `duplicate`. A repeated catalog SKU keeps the later row. Repeated sales of the same SKU stay. The reasons are stored in `audits` and are not returned by `GET /api/data`.
 
-`kind()` then labels a file. A sales log has `Qty_Sold` and `SKU`. A catalog has `Retail_Price`, `Unit_Cost`, and `SKU`. Anything else is rejected.
+If that script is missing, the page falls back to `parseCSV`. That fallback strips a leading BOM, understands quotes, and finds a header only when a cell is exactly `SKU` or `Order_ID`. `kind()` then labels a sales log by `Qty_Sold` and `SKU`, and a catalog by `Retail_Price`, `Unit_Cost`, and `SKU`.
 
 Upload sends the parsed rows to `PUT /api/data` and, on success, renders from the rows still in memory. A later visit reloads them through `GET /api/data`.
 
@@ -166,10 +169,12 @@ It is shown only when every gate passes, in this order: at least 8 sales and 3 d
 
 Download builds an `.xlsx` in the browser. Sheets, in order:
 
-1. **Summary.** Shop, date, the three settings, overhead share, and the table totals.
-2. **Products.** The original columns, including the lane A label and suggested price. Those headers are fixed by `test/page.test.js`.
-3. **By size and color.** One row per SKU.
-4. **Price check.** Appended at the end. One row per product: the sample, the fit, the checked price when accepted, and the same note the detail would show. An empty checked price means the gates did not pass.
+1. **Summary.** Shop, the dates in the file, the three settings, and how many units to order.
+2. **Prices.** Every size: the price to charge, the order quantity, and the sentence from the product page.
+3. **Restock.** The same order list, largest first, with a total.
+4. **Products.** The original columns, including the lane A label. Those headers are fixed by `test/page.test.js`. The suggested price and the order follow the Prices sheet.
+5. **By size and color.** One row per SKU, including the price to charge and the order.
+6. **Price check.** One row per product: the sample, the fit, and the note. An empty checked price means the gates did not pass.
 
 ## Tests
 
@@ -179,6 +184,10 @@ Download builds an `.xlsx` in the browser. Sheets, in order:
 | --- | --- |
 | `test/legacy-pricing.test.js` | The four lane A functions, byte for byte, against `test/fixtures/frozen-pricing.json` |
 | `test/page.test.js` | `stats.js` is included, the disclosure and the Price check sheet exist, and `render()` still prints the lane A label |
+| `test/advice.test.js` | The price to charge, including a floor the file cannot reach |
+| `test/harbour.test.js` | A known catalog and sales file, and the price and order for each size |
+| `test/report.test.js` | The workbook values and the header formatting |
+| `test/clean.test.js` | The Python cleaner |
 | `test/stats.test.js` | Known slope `b = −2`, overhead, IQR, a flat price, returns, a margin failure, a price above 3× list, and a few Student t probabilities |
 
 `test/fixtures/catalog.csv` and `test/fixtures/sales.csv` are a two-product sample used by hand, not imported by the test runner.

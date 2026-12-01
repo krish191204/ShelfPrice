@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Shelf Price for Clothing Shops</title>
 <style>
-:root{--bg:#f5f5f7;--surface:#fff;--ink:#1d1d1f;--mute:#6e6e73;--line:#d2d2d7;--fill:#1d1d1f;--onfill:#fff;--track:#e8e8ed;--seg:#fff;--bad:#1d1d1f;--good:#1d1d1f;--warn:#6e6e73;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--surface:#1d1d1f;--ink:#f5f5f7;--mute:#a1a1a6;--line:#424245;--fill:#f5f5f7;--onfill:#000;--track:#2c2c2e;--seg:#3a3a3c;--bad:#f5f5f7;--good:#f5f5f7;--warn:#a1a1a6;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#000;--surface:#1d1d1f;--ink:#f5f5f7;--mute:#a1a1a6;--line:#424245;--fill:#f5f5f7;--onfill:#000;--track:#2c2c2e;--seg:#3a3a3c;--bad:#f5f5f7;--good:#f5f5f7;--warn:#a1a1a6;color-scheme:dark}
+:root{--bg:#f5f5f7;--surface:#fff;--ink:#1d1d1f;--mute:#6e6e73;--line:#d2d2d7;--fill:#1d1d1f;--onfill:#fff;--track:#e8e8ed;--seg:#fff;--bad:#1d1d1f;--good:#1d1d1f;--warn:#6e6e73;--sold:#6e6e73;--charge:#0071e3;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--surface:#1d1d1f;--ink:#f5f5f7;--mute:#a1a1a6;--line:#424245;--fill:#f5f5f7;--onfill:#000;--track:#2c2c2e;--seg:#3a3a3c;--bad:#f5f5f7;--good:#f5f5f7;--warn:#a1a1a6;--sold:#a1a1a6;--charge:#0a84ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--surface:#1d1d1f;--ink:#f5f5f7;--mute:#a1a1a6;--line:#424245;--fill:#f5f5f7;--onfill:#000;--track:#2c2c2e;--seg:#3a3a3c;--bad:#f5f5f7;--good:#f5f5f7;--warn:#a1a1a6;--sold:#a1a1a6;--charge:#0a84ff;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;font-size:17px;line-height:1.47;letter-spacing:-.022em;-webkit-font-smoothing:antialiased}
@@ -67,13 +67,29 @@ tr.click{cursor:pointer}tr.click:hover td{background:color-mix(in srgb,var(--ink
 .set{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
 .hot{font-size:12px;font-weight:600;background:var(--fill);color:var(--onfill);border-radius:980px;padding:2px 8px;margin-left:6px}
 .steps{color:var(--mute);font-size:15px;margin-bottom:8px}.big{font-size:28px;font-weight:600;letter-spacing:-.02em;margin:0 0 8px}.row{display:flex;gap:8px;margin-top:8px}.row .btn{flex:1}
+.chart{width:100%;height:auto;display:block;margin-top:8px;color:var(--mute)}
+.chart text{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;font-size:13px;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:8px 0 0;font-size:15px}
+.key{display:inline-flex;align-items:center;gap:8px}
+.key i{width:12px;height:12px;border-radius:50%;box-sizing:border-box}
+.key.sold{color:var(--sold)}
+.key.sold i{background:var(--surface);border:3px solid var(--sold)}
+.key.charge{color:var(--charge)}
+.key.charge i{background:var(--charge)}
+td.order{color:var(--charge);font-weight:600;font-variant-numeric:tabular-nums}
+.restock{display:flex;flex-direction:column;margin:8px 0 4px}
+.restock .line{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}
+.restock .line b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.restock .line.on b{color:var(--charge)}
+.restock .sold{color:var(--mute);font-size:15px}
+#floor-note{margin:18px 0 0}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
 <h1>Shelf Price</h1>
-<p class="lede" id="lede">Pricing advice for clothing shops. Upload your sales, see what sells best, and find the products where a discount could earn you more profit.</p>
+<p class="lede" id="lede">Pricing advice for clothing shops. Upload your sales, see the price to charge, and what to reorder.</p>
 
 <section id="v-auth" class="panel narrow">
   <div class="tabs"><button class="btn" id="t-in">Log in</button><button class="btn off" id="t-up">Sign up</button></div>
@@ -82,7 +98,6 @@ tr.click{cursor:pointer}tr.click:hover td{background:color-mix(in srgb,var(--ink
   <label class="f" id="a-c" hidden>Confirm password<input id="a-pw2" type="password" autocomplete="new-password"></label>
   <div class="err" id="a-err" role="alert"></div>
   <button class="btn" id="a-go" style="width:100%">Log in</button>
-  <p class="mute" id="store-note" style="font-size:15px;margin:12px 0 0">Your account and uploaded data are saved in your shop’s MongoDB database. Passwords are hashed, never saved as typed.</p>
 </section>
 
 <section id="v-setup" class="panel narrow" hidden>
@@ -105,7 +120,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:color-mix(in srgb,var(--ink
     <input type="file" id="file" accept=".csv,text/csv" multiple aria-label="Choose CSV files">
     <ul class="files" id="files"></ul>
     <div class="err" id="u-err" role="alert"></div>
-    <button class="btn" id="analyse" disabled>Show my best sellers</button>
+    <button class="btn" id="analyse" disabled>Show my prices</button>
   </div>
 </section>
 
@@ -114,6 +129,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:color-mix(in srgb,var(--ink
   <div class="err" id="xl-msg" role="alert"></div>
   <div class="panel">
     <div class="sum" id="sum"></div>
+    <p id="floor-note" class="advice" hidden></p>
     <h2 style="margin-top:20px">Your numbers</h2>
     <div class="set">
       <label class="f">Overhead cost ($)<input type="number" step="100" min="0" id="s-oc"></label>
@@ -122,13 +138,14 @@ tr.click{cursor:pointer}tr.click:hover td{background:color-mix(in srgb,var(--ink
     </div>
   </div>
   <div id="detail" class="panel" style="margin-top:18px" hidden></div>
-  <h2>Best sellers, ranked by units sold</h2>
-  <div class="scroll"><table><thead><tr><th>#</th><th>Product (click for details)</th><th>Category</th><th>Units sold</th><th></th><th>Revenue</th><th>Margin</th><th>Price check</th></tr></thead><tbody id="rank"></tbody></table></div>
+  <h2>All products, ranked by units sold</h2>
+  <div class="scroll"><table><thead><tr><th>#</th><th>Product (click for the price)</th><th>Color</th><th>Size</th><th>Units sold</th><th></th><th>Revenue</th><th>Margin</th><th>Price check</th><th>Price to charge</th><th>Order</th></tr></thead><tbody id="rank"></tbody></table></div>
 </section>
 </main>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="advice.js"></script>
 <script src="stats.js"></script>
+<script src="report.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -145,7 +162,7 @@ let svT;const saveUser=u=>{clearTimeout(svT);svT=setTimeout(()=>api("PUT","/sett
 const key=n=>n.trim().toLowerCase();
 async function hash(pw,salt){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+":"+pw));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 
-let me=null,data=null,pending={},mode="in",A=null,S={oc:0,oh:0,tg:55,min:35},step=0,openP=null;
+let me=null,data=null,pending={},mode="in",A=null,S={oc:0,oh:0,tg:55,min:35},step=0,openSku=null;
 const ELAST=2;
 
 function show(v){["auth","setup","up","dash"].forEach(x=>$("v-"+x).hidden=x!==v)}
@@ -161,7 +178,7 @@ async function authGo(){
   catch(x){e.textContent=x.message}
 }
 $("a-go").onclick=authGo;["a-shop","a-pw","a-pw2"].forEach(i=>$(i).addEventListener("keydown",e=>{if(e.key==="Enter")authGo()}));
-function logout(){api("POST","/logout").catch(()=>{});TOKEN=null;try{sessionStorage.removeItem("sp_tok")}catch(e){}me=data=A=null;pending={};openP=null;$("a-pw").value=$("a-pw2").value="";$("lede").hidden=false;show("auth")}
+function logout(){api("POST","/logout").catch(()=>{});TOKEN=null;try{sessionStorage.removeItem("sp_tok")}catch(e){}me=data=A=null;pending={};openSku=null;$("a-pw").value=$("a-pw2").value="";$("lede").hidden=false;show("auth")}
 $("out1").onclick=$("out2").onclick=logout;
 async function enter(shop){
   me={name:shop.name,set:shop.set};$("a-pw").value=$("a-pw2").value="";$("lede").hidden=true;
@@ -173,7 +190,7 @@ async function enter(shop){
 
 /* Setup: one question at a time */
 const Q=[
- ["oc","What is your estimated overhead cost?","The total amount in dollars for rent, staff, power and other running costs, covering the same dates as your sales file. For example 20000.","","Amount ($)"],
+ ["oc","What is your estimated overhead cost?","Rent, staff, power and other running costs for the same dates as your sales file. A figure for the whole year against a short file makes every price look impossible. For a month, 4000 is a closer example.","","Amount ($)"],
  ["tg","What margin are you aiming for?","The share of each sale you would like to keep as profit. For example 55.","55"],
  ["min","What is the lowest margin you will accept?","Anything below this is flagged as priced too low. Must be under your target.","35"]];
 const vals={};
@@ -213,19 +230,25 @@ function parseCSV(t){
 function kind(rows){const h=Object.keys(rows[0]||{});
   if(h.includes("Qty_Sold")&&h.includes("SKU"))return"sales";
   if(h.includes("Retail_Price")&&h.includes("Unit_Cost")&&h.includes("SKU"))return"cat";return null}
+async function readUpload(file){
+  const text=await file.text();
+  try{const j=await api("POST","/clean",{text});if(j&&j.kind&&Array.isArray(j.rows))return j}catch(e){}
+  const rows=parseCSV(text);const k=rows&&rows.length?kind(rows):null;
+  return k?{kind:k,rows,audit:null}:{kind:null,rows:[],audit:null};
+}
 $("file").onchange=async e=>{
-  const ul=$("files"),err=$("u-err");err.textContent="";pending={};ul.innerHTML="";
+  const ul=$("files"),err=$("u-err");err.textContent="";pending={audit:{notes:[],columns:{},dropped:{total:0,byCode:{}}}};ul.innerHTML="";
   const lab={cat:"Product catalog",sales:"Sales log"};
   for(const f of e.target.files){
-    const rows=parseCSV(await f.text());const k=rows&&rows.length?kind(rows):null;
-    if(k){pending[k]=rows;ul.innerHTML+=`<li>✓ ${esc(f.name)}: ${lab[k]}, ${rows.length} rows</li>`}
+    const j=await readUpload(f);
+    if(j.kind){pending[j.kind]=j.rows;if(j.audit){pending.audit.notes.push(...(j.audit.notes||[]));Object.assign(pending.audit.columns,j.audit.columns||{});const by=(j.audit.dropped&&j.audit.dropped.byCode)||{};for(const k in by)pending.audit.dropped.byCode[k]=(pending.audit.dropped.byCode[k]||0)+by[k]}pending.audit.dropped.total=pending.audit.notes.length;ul.innerHTML+=`<li>✓ ${esc(f.name)}: ${lab[j.kind]}, ${j.rows.length} rows</li>`}
     else ul.innerHTML+=`<li class="st bad">✗ ${esc(f.name)}: not used (columns not recognised)</li>`;
   }
   $("analyse").disabled=!(pending.cat&&pending.sales);
   if($("analyse").disabled)err.textContent="Please include both the product catalog and the sales log.";
 };
 $("analyse").onclick=async()=>{const b=$("analyse"),e=$("u-err");b.disabled=true;e.textContent="Saving to the database…";
-  try{await api("PUT","/data",{cat:pending.cat,sales:pending.sales});data={cat:pending.cat,sales:pending.sales};e.textContent="";dash()}
+  try{await api("PUT","/data",{cat:pending.cat,sales:pending.sales,audit:pending.audit||null});data={cat:pending.cat,sales:pending.sales};e.textContent="";dash()}
   catch(x){e.textContent="Could not save: "+x.message;b.disabled=false}};
 
 /* Analysis */
@@ -281,19 +304,28 @@ function verdict(p){
 function dash(){
   $("lede").hidden=true;show("dash");$("d-h").textContent=me.name;
   [["oc","s-oc"],["tg","s-tg"],["min","s-min"]].forEach(([k,i])=>{$(i).value=S[k];$(i).oninput=e=>{S[k]=parseFloat(e.target.value)||0;me.set=S;saveUser(me);render()}});
-  A=analyse();openP=null;$("detail").hidden=true;render();window.scrollTo(0,0);
+  A=analyse();openSku=null;$("detail").hidden=true;render();window.scrollTo(0,0);
 }
 function render(){
   if(!A)return;
   const rev=A.ps.reduce((a,p)=>a+p.rev,0),units=A.ps.reduce((a,p)=>a+p.sold,0);
   S.oh=rev>0?S.oc/rev*100:0;
-  const vs=A.ps.map(p=>verdict(p)),n=vs.filter(v=>v.disc).length,gain=vs.reduce((a,v)=>a+(v.disc?v.disc.gain:0),0);
-  $("sum").innerHTML=`<div><b>${money(rev)}</b><span>Net sales in your file</span></div><div><b>${units}</b><span>Units sold across ${A.ps.length} products</span></div><div><b>${n?money(gain):"–"}</b><span>${n} ${n===1?"product":"products"} where a discount could add profit</span></div><div><b>${vs.filter(v=>v.k==="slow").length}</b><span>products selling slowly</span></div><div><b>${S.oh.toFixed(1)}%</b><span>Overhead as a share of sales (${money(S.oc)} ÷ net sales)</span></div>`;
-  const mx=Math.max(1,...A.ps.map(p=>p.sold));
-  $("rank").innerHTML=A.ps.map((p,i)=>{const v=vs[i];return`<tr class="click" data-p="${esc(p.name)}"><td class="rk">${p.rank}</td><td><button class="pn" data-p="${esc(p.name)}">${esc(p.name)}</button></td><td>${esc(p.category)}</td><td><b>${p.sold}</b></td><td><span class="mini" style="width:${p.sold/mx*110}px"></span></td><td>${money(p.rev)}</td><td>${pct(v.m)}</td><td class="st ${v.st[1]}">${v.st[0]}</td></tr>`}).join("");
-  if(openP)detail(openP);
+  const vs=A.ps.map(p=>verdict(p));
+  const byName={};A.ps.forEach((p,i)=>{byName[p.name]=vs[i]});
+  const ranked=A.vs.slice().sort((a,b)=>b.sold-a.sold||b.rev-a.rev);
+  const plans=ranked.map(quote);
+  const changes=plans.filter(p=>p.reason==="charge"),changeGain=changes.reduce((a,p)=>a+(Number(p.gain)||0),0);
+  const orderTotal=plans.reduce((a,p)=>a+orderQty(p),0);
+  $("sum").innerHTML=`<div><b>${money(rev)}</b><span>Net sales in your file</span></div><div><b>${units}</b><span>Units sold across ${A.ps.length} products</span></div><div><b>${orderTotal}</b><span>units to order for the next period</span></div><div><b>${changes.length?money(changeGain):"–"}</b><span>${changes.length} ${changes.length===1?"size":"sizes"} where a new price adds profit</span></div><div><b>${S.oh.toFixed(1)}%</b><span>Overhead as a share of sales (${money(S.oc)} ÷ net sales)</span></div>`;
+  const note=$("floor-note"),priced=plans.filter(p=>!p.unsold);
+  if(priced.length&&priced.every(p=>p.floorMiss)){note.hidden=false;note.textContent=`Overhead is ${money(S.oc)}, ${S.oh.toFixed(1)}% of the sales in this file. The price to charge stays at the current tag.`}
+  else note.hidden=true;
+  const mx=Math.max(1,...ranked.map(p=>p.sold));
+  $("rank").innerHTML=ranked.map((row,i)=>{const v=byName[row.product]||verdict(row),plan=plans[i];return`<tr class="click" data-sku="${esc(row.sku)}"><td class="rk">${i+1}</td><td><button class="pn" data-sku="${esc(row.sku)}">${esc(row.product)}</button></td><td>${esc(row.color)}</td><td>${esc(row.size)}</td><td><b>${row.sold}</b></td><td><span class="mini" style="width:${row.sold/mx*110}px"></span></td><td>${money(row.rev)}</td><td>${pct(v.m)}</td><td class="st ${v.st[1]}">${v.st[0]}</td><td class="st">${esc(priceCell(plan))}</td><td class="order">${orderQty(plan)}</td></tr>`}).join("");
+  if(openSku&&ranked.some(row=>row.sku===openSku))detail(openSku);
+  else if(openSku){openSku=null;$("detail").hidden=true}
 }
-$("rank").addEventListener("click",e=>{const t=e.target.closest("[data-p]");if(t){openP=t.dataset.p;detail(openP);$("detail").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})}});
+$("rank").addEventListener("click",e=>{const t=e.target.closest("[data-sku]");if(t){openSku=t.dataset.sku;detail(openSku);$("detail").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})}});
 function productSales(name){
   const sku={};
   data.cat.forEach(c=>{
@@ -355,44 +387,161 @@ function disclosure(v,check){
   if(check.r2!=null)facts.push(fact("R-squared",String(Math.round(check.r2*1000)/1000)));
   return `<details class="check"><summary>How this price was checked</summary><div class="check-body">${bits.join("")}<dl>${facts.join("")}</dl></div></details>`;
 }
-function detail(name){
-  const p=A.ps.find(x=>x.name===name);if(!p){return}
-  const v=verdict(p),d=$("detail");d.hidden=false;
-  const check=demandFor(p);
-  const today=v.disc?v.disc.np:(v.slow?v.slow.np:null);
-  const decision=check&&check.accepted
-    ?`<div class="decision"><span class="tag">${money(check.price)}</span><p class="advice">${esc(checkCopy(check))}</p></div>`
-    :`<div class="decision">${today!=null?`<span class="tag">${money(today)}</span>`:""}<p class="advice">${esc(v.adv)}</p>${check?`<p class="limit">${esc(checkCopy(check))}</p>`:""}</div>`;
-  d.innerHTML=`<div class="top"><h2 style="margin:0">${esc(p.name)} <span class="mute rank-note">rank #${p.rank} of ${A.ps.length}</span></h2><button class="btn ghost" id="close">Close</button></div>
-  ${decision}
-  <div class="grid3"><div><span>Current price</span><b>${money(p.price)}</b></div><div><span>Your cost</span><b>${money(p.cost)}</b></div><div><span>Margin after overhead</span><b>${pct(v.m)}</b></div><div><span>Units sold</span><b>${p.sold}</b></div></div>
+function slopeFor(name){
+  const p=A.ps.find(x=>x.name===name);
+  const check=p?demandFor(p):null;
+  if(check&&check.accepted&&Number.isFinite(check.b))return{elasticity:check.b,fitted:true,distinct:check.distinctPrices};
+  return{elasticity:-ELAST,fitted:false,distinct:check?check.distinctPrices:null};
+}
+function quote(row){
+  if(!window.ShelfAdvice)return{reason:"none",curve:[],price:null,fitted:false,distinctPrices:null};
+  const slope=slopeFor(row.product);
+  return ShelfAdvice.planPrice({sold:row.sold,price:row.price,cost:row.cost,overheadShare:(Number(S.oh)||0)/100,minMargin:(Number(S.min)||0)/100,elasticity:slope.elasticity,fitted:slope.fitted,distinctPrices:slope.distinct});
+}
+function priceCell(plan){return plan.price!=null?money(plan.price):"—"}
+function aboutUnits(n){const u=Math.round(n);return u===1?"1 unit":u+" units"}
+function curveCaption(plan){
+  return plan.fitted?"The line follows the prices in this file.":"Each 1% change in price moves units by about 2%.";
+}
+function decisionCopy(plan){
+  if(plan.unsold)return{title:money(plan.price),body:"Keep this price. This size has no sales in the file."};
+  if(plan.floorMiss)return{title:money(plan.price),body:`Keep this price. A ${S.min}% margin is out of reach while overhead is ${S.oh.toFixed(1)}% of these sales.`};
+  if(plan.reason==="keep")return{title:money(plan.price),body:`Keep this price. Expected sales stay at ${aboutUnits(plan.units)}. A nearby price does not add profit.`};
+  const more=plan.gain>=0;
+  return{title:money(plan.price),body:`Charge this. About ${aboutUnits(plan.units)}, margin ${pct(plan.margin)}, about ${money(Math.abs(plan.gain))} ${more?"more":"less"} than at ${money(plan.now.price)}.`};
+}
+function curveSvg(plan){
+  const curve=(plan.curve||[]).slice();
+  if(!curve.length||!plan.now)return"";
+  if(Number.isFinite(plan.zeroAt)&&plan.zeroAt>curve[curve.length-1].price)curve.push({price:plan.zeroAt,units:0,clears:false,profit:0,margin:null});
+  const focus=Math.min(plan.now.price*0.55,plan.price!=null?plan.price:plan.now.price);
+  const shown=curve.filter(c=>c.price>=focus-1e-6);
+  const draw=shown.length>1?shown:curve;
+  const W=640,H=300,L=56,R=24,T=36,B=44;
+  const minX=draw[0].price,maxX=draw[draw.length-1].price;
+  const maxY=Math.max(1,...draw.map(c=>c.units),plan.now.units);
+  const x=p=>L+(p-minX)/(maxX-minX||1)*(W-L-R);
+  const y=u=>T+(1-Math.max(0,u)/maxY)*(H-T-B);
+  const line=pts=>pts.map((c,i)=>(i?"L":"M")+x(c.price).toFixed(1)+" "+y(c.units).toFixed(1)).join("");
+  const runs=[];let run=[];
+  draw.forEach(c=>{if(c.clears)run.push(c);else if(run.length){runs.push(run);run=[]}});
+  if(run.length)runs.push(run);
+  const ticks=n=>{const out=[];for(let i=0;i<n;i++)out.push(i/(n-1));return out};
+  const xLabels=ticks(4).map(t=>{const p=minX+(maxX-minX)*t;return`<text x="${x(p).toFixed(1)}" y="${H-16}" text-anchor="middle">${money(p)}</text>`}).join("");
+  const yLabels=ticks(4).map(t=>{const u=maxY*(1-t);return`<text x="${L-8}" y="${(y(u)+4).toFixed(1)}" text-anchor="end">${Math.round(u)}</text>`}).join("");
+  const sx=x(plan.now.price),sy=y(plan.now.units);
+  const same=plan.price!=null&&Math.abs(plan.price-plan.now.price)<1e-6;
+  const px=plan.price!=null?x(plan.price):sx,py=plan.price!=null?y(plan.units):sy;
+  const chargeLeft=px<sx-1;
+  const soldText=same?money(plan.price):"Sold "+Math.round(plan.now.units);
+  const sold=same
+    ?`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="8" fill="var(--charge)"></circle><text x="${sx.toFixed(1)}" y="${(sy-16).toFixed(1)}" text-anchor="middle" fill="var(--charge)">${soldText}</text>`
+    :`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="7" fill="var(--surface)" stroke="var(--sold)" stroke-width="3"></circle><text x="${(sx+(chargeLeft?14:-14)).toFixed(1)}" y="${(sy-12).toFixed(1)}" text-anchor="${chargeLeft?"start":"end"}" fill="var(--sold)">${soldText}</text>`;
+  const mark=!same&&plan.price!=null?`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="8" fill="var(--charge)"></circle><text x="${(px+(chargeLeft?-14:14)).toFixed(1)}" y="${(py-12).toFixed(1)}" text-anchor="${chargeLeft?"end":"start"}" fill="var(--charge)">${money(plan.price)}</text>`:"";
+  const label=`Expected units reach zero at ${money(plan.zeroAt||draw[draw.length-1].price)}. This size sold ${Math.round(plan.now.units)} at ${money(plan.now.price)}.`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}"><title>Expected sales</title><text x="${L}" y="18" fill="var(--mute)">Units</text><line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="var(--line)"></line><line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="var(--line)"></line>${yLabels}${xLabels}<text x="${W-R}" y="${H-2}" text-anchor="end" fill="var(--mute)">Price</text><path d="${line(draw)}" fill="none" stroke="var(--sold)" stroke-width="2" stroke-opacity="${runs.length?"0.45":"1"}"></path>${runs.map(r=>r.length>1?`<path d="${line(r)}" fill="none" stroke="var(--sold)" stroke-width="3"></path>`:"").join("")}${sold}${mark}</svg>`;
+}
+function fileSpan(){
+  const dates=data.sales.map(s=>String(s.Sale_Date||"").trim()).filter(Boolean).sort();
+  if(!dates.length)return"this file";
+  return dates[0]===dates[dates.length-1]?dates[0]:dates[0]+" to "+dates[dates.length-1];
+}
+function orderQty(plan){return window.ShelfReport?ShelfReport.orderQty(plan):0}
+function restockBlock(row){
+  const span=fileSpan(),mine=quote(row),n=orderQty(mine);
+  const lead=mine.unsold
+    ?`Order none of ${row.color} ${row.size}. It has no sales from ${span}.`
+    :mine.reason==="charge"
+      ?`Order ${n} of ${row.color} ${row.size}. At ${money(mine.price)}, expected sales are about ${n}, against ${row.sold} sold from ${span}.`
+      :`Order ${n} of ${row.color} ${row.size}. Keep ${money(mine.price)}. That matches the ${row.sold} sold from ${span}.`;
+  const rows=A.vs.filter(v=>v.product===row.product).slice().sort((a,b)=>orderQty(quote(b))-orderQty(quote(a))||b.sold-a.sold);
+  const list=rows.map(v=>{const plan=quote(v),q=orderQty(plan);return `<div class="line${v.sku===row.sku?" on":""}"><b>${q}</b><span>${esc(v.color)} ${esc(v.size)}</span><span class="sold">${plan.unsold?"no sales":"sold "+v.sold}</span></div>`}).join("");
+  return `<h2>Restock</h2><p class="advice">${esc(lead)}</p><div class="restock">${list}</div>`;
+}
+function detail(sku){
+  const row=A.vs.find(v=>v.sku===sku);if(!row)return;
+  const parent=A.ps.find(p=>p.name===row.product)||row;
+  const plan=quote(row),copy=decisionCopy(plan),v=verdict(parent),check=demandFor(parent);
+  const rank=A.vs.slice().sort((a,b)=>b.sold-a.sold||b.rev-a.rev).findIndex(v=>v.sku===sku)+1;
+  const total=A.vs.length;
+  const headline=plan.price!=null?`<span class="tag">${esc(copy.title)}</span>`:`<p class="big">${esc(copy.title)}</p>`;
+  const moved=plan.reason==="charge"||(plan.reason==="keep"&&!plan.floorMiss&&!plan.unsold);
+  const facts=moved
+    ?`<div class="grid3"><div><span>Expected units</span><b>${aboutUnits(plan.units)}</b></div><div><span>Margin after overhead</span><b>${pct(plan.margin)}</b></div><div><span>Profit change</span><b>${plan.gain>=0?"+":"−"}${money(Math.abs(plan.gain))}</b></div><div><span>Current price</span><b>${money(row.price)}</b></div></div>`
+    :`<div class="grid3"><div><span>Current price</span><b>${money(row.price)}</b></div><div><span>Your cost</span><b>${money(row.cost)}</b></div><div><span>Margin after overhead</span><b>${pct(v.m)}</b></div><div><span>Units sold</span><b>${row.sold}</b></div></div>`;
+  const d=$("detail");d.hidden=false;
+  d.innerHTML=`<div class="top"><div><h2 style="margin:0">${esc(row.product)}</h2><p class="mute rank-note" style="margin:4px 0 0">${esc(row.color)} ${esc(row.size)} · rank #${rank} of ${total}</p></div><button class="btn ghost" id="close">Close</button></div>
+  <div class="decision">${headline}<p class="advice">${esc(copy.body)}</p></div>
+  ${restockBlock(row)}
+  <h2>Expected sales</h2>
+  ${curveSvg(plan)}
+  ${plan.curve&&plan.curve.length?`<p class="legend">${plan.reason==="charge"?'<span class="key sold"><i></i>Sold</span><span class="key charge"><i></i>Price to charge</span>':'<span class="key charge"><i></i>This price</span>'}</p><p class="mute">${esc(curveCaption(plan))}</p>`:`<p class="mute">This size has no sales in the file.</p>`}
+  ${facts}
   ${disclosure(v,check)}`;
-  $("close").onclick=()=>{openP=null;d.hidden=true};
+  $("close").onclick=()=>{openSku=null;d.hidden=true};
 }
 /* XLSX report */
+let excelPromise=null;
+function loadExcel(){
+  if(window.ExcelJS)return Promise.resolve(window.ExcelJS);
+  if(!excelPromise)excelPromise=new Promise((resolve,reject)=>{
+    const s=document.createElement("script");
+    s.src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js";
+    s.onload=()=>window.ExcelJS?resolve(window.ExcelJS):reject(new Error("load"));
+    s.onerror=()=>reject(new Error("load"));
+    document.head.appendChild(s);
+  }).catch(e=>{excelPromise=null;throw e});
+  return excelPromise;
+}
+function reportLines(){
+  const rev=A.ps.reduce((a,p)=>a+p.rev,0),share=rev>0?S.oc/rev:0;
+  return A.vs.slice().sort((a,b)=>b.sold-a.sold||b.rev-a.rev).map((row,i)=>{
+    const plan=quote(row);
+    return {rank:i+1,sku:row.sku,product:row.product,color:row.color,size:row.size,sold:row.sold,revenue:row.rev,price:row.price,cost:row.cost,
+      marginNow:row.price>0?(row.price*(1-share)-row.cost)/row.price:0,charge:plan.price,order:orderQty(plan),
+      marginAt:plan.unsold?null:plan.margin,gain:plan.unsold?null:plan.gain,reason:plan.reason,floorMiss:!!plan.floorMiss,action:decisionCopy(plan).body};
+  });
+}
+function productPlan(p){
+  const sizes=A.vs.filter(v=>v.product===p.name).map(quote);
+  const prices=[...new Set(sizes.map(pl=>pl.price))];
+  const orders=sizes.reduce((a,pl)=>a+orderQty(pl),0);
+  const gain=sizes.reduce((a,pl)=>a+(pl.unsold?0:Number(pl.gain)||0),0);
+  const suggested=prices.length===1?prices[0]:"";
+  let advice="Each size has its own price. See the Prices sheet.";
+  if(prices.length===1){
+    if(sizes.every(pl=>pl.unsold))advice=`Keep ${money(prices[0])}. No sales in the file, so the order is 0.`;
+    else if(sizes.every(pl=>pl.floorMiss))advice=`Keep ${money(prices[0])}. A ${S.min}% margin is out of reach. Order ${orders}.`;
+    else if(sizes.some(pl=>pl.reason==="charge"))advice=`Charge ${money(prices[0])}. Order ${orders} for the next period.`;
+    else advice=`Keep ${money(prices[0])}. Order ${orders} for the next period.`;
+  }
+  return {suggested,orders,gain,advice};
+}
 async function exportXlsx(){
   const msg=$("xl-msg");msg.textContent="";
-  if(!window.XLSX){msg.textContent="The spreadsheet library didn’t load. Check your connection and reload.";return}
+  let ExcelJS=null;
+  try{ExcelJS=await loadExcel()}catch(e){}
+  if(!ExcelJS||!window.ShelfReport){msg.textContent="The spreadsheet library didn’t load. Check your connection and reload.";return}
   let dl=null;try{dl=window.claude?await window.claude.use("downloads"):null}catch(e){}
   if(!dl)dl={save:async({filename,data})=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));a.download=filename;document.body.appendChild(a);a.click();a.remove()}};
-  const rev=A.ps.reduce((a,p)=>a+p.rev,0),units=A.ps.reduce((a,p)=>a+p.sold,0),R=S.oh/100;
-  const vd=A.ps.map(p=>verdict(p)),gain=vd.reduce((a,v)=>a+(v.disc?v.disc.gain:0),0);
-  const r2=x=>Math.round(x*100)/100,plain=h=>String(h).replace(/\s+/g," ");
-  const sum=[["Shelf Price report"],["Shop",me.name],["Created",new Date().toISOString().slice(0,10)],[],
-   ["Overhead cost ($)",S.oc],["Overhead as share of net sales",rev>0?S.oc/rev:0],["Target margin",S.tg/100],["Lowest margin accepted",S.min/100],[],
-   ["Net sales ($)",r2(rev)],["Units sold",units],["Products",A.ps.length],["Products selling slowly",vd.filter(v=>v.k==="slow").length],["Products where a discount could add profit",vd.filter(v=>v.disc).length],["Estimated extra profit from those discounts ($)",r2(gain)],[],
-   ["Note","Overhead is spread across products in proportion to their sales. Discount estimates assume each 1% price cut brings about "+ELAST+"% more units."]];
+  const rev=A.ps.reduce((a,p)=>a+p.rev,0),units=A.ps.reduce((a,p)=>a+p.sold,0),R=rev>0?S.oc/rev:0;
+  const lines=reportLines();
+  const chargeGain=lines.reduce((a,l)=>a+(l.reason==="charge"?Number(l.gain)||0:0),0);
+  const orderUnits=lines.reduce((a,l)=>a+l.order,0);
+  const selling=lines.filter(l=>l.sold>0);
+  const note=(selling.length&&selling.every(l=>l.floorMiss)?`Overhead is ${money(S.oc)}, ${(R*100).toFixed(1)}% of the sales in this file, so every price stays at the current tag. `:"")+`Order quantities are the expected sales at the price to charge, for a period as long as this file (${fileSpan()}). A size with no completed sales is an order of 0.`;
+  const r2=x=>Math.round(x*100)/100;
+  const vd=A.ps.map(p=>verdict(p));
   const prod=[["Rank","Product","Category","Units sold","Net sales ($)","Price ($)","Cost ($)","Overhead share ($)","Profit ($)","Margin","Price check","Suggested sale price ($)","Est. units at sale price","Est. profit change ($)","Advice"]];
-  A.ps.forEach((p,i)=>{const v=vd[i],b=v.disc,oh=p.rev*R;prod.push([p.rank,p.name,p.category,p.sold,r2(p.rev),r2(p.price),r2(p.cost),r2(oh),r2(p.rev-p.cost*p.sold-oh),v.m,v.st[0],v.sp||"",b?Math.round(b.units):"",b?r2(b.gain):"",plain(v.adv)])});
-  const vr=[["SKU","Product","Color","Size","Price ($)","Cost ($)","Units sold","Net sales ($)","Profit ($)","Margin"]];
-  A.vs.slice().sort((a,b)=>b.sold-a.sold).forEach(v=>{const oh=v.rev*R;vr.push([v.sku,v.product,v.color,v.size,v.price,v.cost,v.sold,r2(v.rev),r2(v.rev-v.cost*v.sold-oh),marginAt(v,v.price)])});
-  const wb=XLSX.utils.book_new();
-  const add=(rows,name,w,pc,mc)=>{const ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=w.map(x=>({wch:x}));
-    (pc||[]).forEach(c=>{for(let r=1;r<rows.length;r++){const a=ws[XLSX.utils.encode_cell({r,c})];if(a&&typeof a.v==="number")a.z="0.0%"}});
-    XLSX.utils.book_append_sheet(wb,ws,name);return ws};
-  const ws1=add(sum,"Summary",[46,60],[]);[[5,1],[6,1],[7,1]].forEach(([r,c])=>{const a=ws1[XLSX.utils.encode_cell({r,c})];if(a)a.z="0.0%"});
-  add(prod,"Products",[6,28,12,10,13,10,10,14,11,9,22,16,14,14,90],[9]);
-  add(vr,"By size and color",[20,28,10,8,10,10,10,13,11,9],[9]);
+  A.ps.forEach((p,i)=>{const v=vd[i],plan=productPlan(p),oh=p.rev*R;prod.push([p.rank,p.name,p.category,p.sold,r2(p.rev),r2(p.price),r2(p.cost),r2(oh),r2(p.rev-p.cost*p.sold-oh),v.m,v.st[0],plan.suggested,plan.orders,r2(plan.gain),plan.advice])});
+  const bySku={};lines.forEach(l=>{bySku[l.sku]=l});
+  const vr=[["SKU","Product","Color","Size","Price ($)","Cost ($)","Units sold","Net sales ($)","Profit ($)","Margin","Price to charge","Order"]];
+  A.vs.slice().sort((a,b)=>b.sold-a.sold).forEach(v=>{const oh=v.rev*R,line=bySku[v.sku];vr.push([v.sku,v.product,v.color,v.size,v.price,v.cost,v.sold,r2(v.rev),r2(v.rev-v.cost*v.sold-oh),marginAt(v,v.price),line?line.charge:"",line?line.order:0])});
+  const wb=ShelfReport.start(ExcelJS);
+  ShelfReport.lead(wb,{shop:me.name,date:new Date().toISOString().slice(0,10),span:fileSpan(),overhead:S.oc,overheadShare:R,target:S.tg/100,floor:S.min/100,net:rev,units,products:A.ps.length,sizesCount:A.vs.length,chargeCount:lines.filter(l=>l.reason==="charge").length,chargeGain,orderUnits,note,lines});
+  const add=(rows,name,w,pc)=>ShelfReport.grid(wb,name,rows,{widths:w,percents:pc});
+  add(prod,"Products",[8,28,16,12,14,12,12,18,12,12,22,22,24,20,56],[9]);
+  add(vr,"By size and color",[18,26,14,10,12,12,12,14,12,12,18,12],[9]);
   const priceCheck=[["Product","Sales used","Different prices","Lowest price ($)","Median price ($)","Highest price ($)","Price standard deviation ($)","Realized selling price ($)","Catalog price ($)","Revenue share","Elasticity","Elasticity standard error","p-value","R-squared","Checked price ($)","Note"]];
   const sheetNum=v=>v==null||!isFinite(v)?"":Math.round(v*10000)/10000;
   A.ps.forEach(p=>{
@@ -404,19 +553,13 @@ async function exportXlsx(){
     if(c.accepted&&grid!=null&&Math.abs(grid-c.price)>=0.5)note.push("A fixed demand response of 2% more units per 1% price cut would suggest "+money(grid)+".");
     priceCheck.push([p.name,c.n,c.distinctPrices,sheetNum(c.priceMin),sheetNum(c.priceMedian),sheetNum(c.priceMax),sheetNum(c.priceSd),sheetNum(c.realizedPrice),sheetNum(c.listPrice),c.revenueShare==null?"":c.revenueShare,sheetNum(c.b),sheetNum(c.se),c.p==null?"":(c.p>0&&c.p<0.001?"< 0.001":Math.round(c.p*1000)/1000),sheetNum(c.r2),c.accepted?c.price:"",note.join(" ")]);
   });
-  add(priceCheck,"Price check",[28,12,16,16,16,16,26,24,16,14,12,26,12,12,16,90],[9]);
-  const buf=XLSX.write(wb,{bookType:"xlsx",type:"array"});
+  add(priceCheck,"Price check",[28,12,16,16,16,16,26,24,16,14,12,26,12,12,16,72],[9]);
+  const buf=await wb.xlsx.writeBuffer();
   try{await dl.save({filename:"shelf-price-report-"+(me.name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"shop")+".xlsx",data:buf})}
   catch(e){if(e&&e.code!=="declined")msg.textContent="The report couldn’t be saved ("+(e.code||"error")+")."}
 }
 $("xl").onclick=exportXlsx;
-(async()=>{
-  fetch(API+"/status").then(r=>r.json()).then(s=>{
-    if(s.storage==="memory")$("store-note").textContent="MongoDB isn’t connected. This run keeps the shop in memory on this computer, and it is cleared when the server stops. Passwords are still hashed, never saved as typed.";
-  }).catch(()=>{});
-  if(TOKEN){try{await enter((await api("GET","/me")).shop);return}catch(e){}}
-  show("auth");
-})();
+(async()=>{if(TOKEN){try{await enter((await api("GET","/me")).shop);return}catch(e){}}show("auth")})();
 </script>
 </body>
 </html>

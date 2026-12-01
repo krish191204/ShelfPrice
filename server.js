@@ -1,6 +1,8 @@
 require("dotenv").config();
 const express = require("express");
 const crypto = require("crypto");
+const path = require("path");
+const { spawn } = require("child_process");
 const { MongoClient } = require("mongodb");
 
 const cfg = require("./config");
@@ -12,6 +14,43 @@ const SALES = ["Order_ID","Sale_Date","SKU","Qty_Sold","Unit_Price","Discount","
 const clean = (rows, cols) => rows.slice(0, 200000).map(r => Object.fromEntries(cols.map(c => [c, String(r && r[c] != null ? r[c] : "").slice(0, 200)])));
 const scrypt = (pw, salt) => new Promise((res, rej) => crypto.scrypt(pw, salt, 64, (e, k) => e ? rej(e) : res(k.toString("hex"))));
 const keyOf = n => String(n || "").trim().toLowerCase();
+function runClean(text) {
+  return new Promise((resolve, reject) => {
+    const child = spawn("python3", [path.join(__dirname, "python", "clean.py")]);
+    let out = "", err = "", settled = false;
+    const fail = e => { if (settled) return; settled = true; clearTimeout(timer); reject(e); };
+    const ok = v => { if (settled) return; settled = true; clearTimeout(timer); resolve(v); };
+    const timer = setTimeout(() => { child.kill(); fail(new Error("timeout")); }, 8000);
+    child.stdout.on("data", d => { out += d; });
+    child.stderr.on("data", d => { err += d; });
+    child.on("error", fail);
+    child.on("close", code => {
+      if (code !== 0) return fail(new Error(err || "clean failed"));
+      try { ok(JSON.parse(out)); } catch (e) { fail(e); }
+    });
+    child.stdin.write(JSON.stringify({ text: String(text || "") }));
+    child.stdin.end();
+  });
+}
+function takeAudit(a) {
+  if (!a || typeof a !== "object") return null;
+  const notes = (Array.isArray(a.notes) ? a.notes : []).slice(0, 500).map(n => ({
+    stage: String(n && n.stage || "").slice(0, 40),
+    row: Number.isFinite(+n.row) ? +n.row : null,
+    code: String(n && n.code || "").slice(0, 40),
+    detail: String(n && n.detail || "").slice(0, 200)
+  }));
+  const columns = {};
+  if (a.columns && typeof a.columns === "object") {
+    for (const [k, v] of Object.entries(a.columns).slice(0, 50)) columns[String(k).slice(0, 80)] = String(v).slice(0, 40);
+  }
+  const byCode = {};
+  const src = a.dropped && a.dropped.byCode;
+  if (src && typeof src === "object") {
+    for (const [k, v] of Object.entries(src)) byCode[String(k).slice(0, 40)] = Number(v) || 0;
+  }
+  return { notes, columns, dropped: { total: notes.length, byCode } };
+}
 
 function memoryCollection() {
   const docs = [];
@@ -34,7 +73,7 @@ function memoryCollection() {
 }
 
 (async () => {
-  let shops, sessions, products, sales, memory = false;
+  let shops, sessions, products, sales, audits, memory = false;
   try {
     const client = await MongoClient.connect(URI, { serverSelectionTimeoutMS: 8000 });
     const db = client.db(cfg.DB_NAME || process.env.DB_NAME || "shelfprice");
@@ -42,12 +81,14 @@ function memoryCollection() {
     sessions = db.collection("sessions");
     products = db.collection("products");
     sales = db.collection("sales");
+    audits = db.collection("audits");
   } catch (e) {
     memory = true;
     shops = memoryCollection();
     sessions = memoryCollection();
     products = memoryCollection();
     sales = memoryCollection();
+    audits = memoryCollection();
     console.error("MongoDB did not connect (" + e.message + "). The site is open anyway. Accounts and uploads stay in memory until this server stops.");
   }
   await shops.createIndex({ key: 1 }, { unique: true });
@@ -55,6 +96,7 @@ function memoryCollection() {
   await sessions.createIndex({ token: 1 });
   await products.createIndex({ shopKey: 1 });
   await sales.createIndex({ shopKey: 1 });
+  await audits.createIndex({ shopKey: 1 });
 
   const app = express();
   app.use(express.json({ limit: "30mb" }));
@@ -98,11 +140,20 @@ function memoryCollection() {
     res.json({ ok: true });
   }));
 
+  app.post("/api/clean", auth, wrap(async (req, res) => {
+    const text = req.body && req.body.text;
+    if (typeof text !== "string") return res.status(400).json({ error: "Send the file text." });
+    try { res.json(await runClean(text)); }
+    catch (e) { res.status(503).json({ error: "Cleaner unavailable" }); }
+  }));
+
   app.put("/api/data", auth, wrap(async (req, res) => {
-    const { cat, sales: sl } = req.body || {};
+    const { cat, sales: sl, audit } = req.body || {};
     if (!Array.isArray(cat) || !Array.isArray(sl)) return res.status(400).json({ error: "Send both the catalog and the sales log." });
     const now = new Date(), shopKey = req.key;
-    await Promise.all([products.deleteMany({ shopKey }), sales.deleteMany({ shopKey })]);
+    await Promise.all([products.deleteMany({ shopKey }), sales.deleteMany({ shopKey }), audits.deleteMany({ shopKey })]);
+    const kept = takeAudit(audit);
+    if (kept) await audits.insertOne({ shopKey, uploadedAt: now, ...kept });
     const c = clean(cat, CAT).map(r => ({ ...r, shopKey, uploadedAt: now }));
     const s = clean(sl, SALES).map(r => ({ ...r, shopKey, uploadedAt: now }));
     if (c.length) await products.insertMany(c);
