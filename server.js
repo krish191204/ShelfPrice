@@ -13,11 +13,43 @@ const clean = (rows, cols) => rows.slice(0, 200000).map(r => Object.fromEntries(
 const scrypt = (pw, salt) => new Promise((res, rej) => crypto.scrypt(pw, salt, 64, (e, k) => e ? rej(e) : res(k.toString("hex"))));
 const keyOf = n => String(n || "").trim().toLowerCase();
 
+function memoryCollection() {
+  const docs = [];
+  const same = (doc, q) => Object.entries(q || {}).every(([k, v]) => doc[k] === v);
+  const view = (doc, proj) => {
+    const out = { ...doc };
+    if (proj) for (const k of Object.keys(proj)) if (proj[k] === 0) delete out[k];
+    return out;
+  };
+  return {
+    createIndex: async () => {},
+    insertOne: async doc => { docs.push({ ...doc }); },
+    insertMany: async arr => { for (const doc of arr) docs.push({ ...doc }); },
+    findOne: async q => { const doc = docs.find(d => same(d, q)); return doc ? { ...doc } : null; },
+    deleteOne: async q => { const i = docs.findIndex(d => same(d, q)); if (i >= 0) docs.splice(i, 1); },
+    deleteMany: async q => { for (let i = docs.length - 1; i >= 0; i--) if (same(docs[i], q)) docs.splice(i, 1); },
+    updateOne: async (q, upd) => { const doc = docs.find(d => same(d, q)); if (doc && upd.$set) Object.assign(doc, upd.$set); },
+    find: (q, opts) => ({ toArray: async () => docs.filter(d => same(d, q)).map(d => view(d, opts && opts.projection)) })
+  };
+}
+
 (async () => {
-  const client = await MongoClient.connect(URI);
-  const db = client.db(cfg.DB_NAME || process.env.DB_NAME || "shelfprice");
-  const shops = db.collection("shops"), sessions = db.collection("sessions"),
-        products = db.collection("products"), sales = db.collection("sales");
+  let shops, sessions, products, sales, memory = false;
+  try {
+    const client = await MongoClient.connect(URI, { serverSelectionTimeoutMS: 8000 });
+    const db = client.db(cfg.DB_NAME || process.env.DB_NAME || "shelfprice");
+    shops = db.collection("shops");
+    sessions = db.collection("sessions");
+    products = db.collection("products");
+    sales = db.collection("sales");
+  } catch (e) {
+    memory = true;
+    shops = memoryCollection();
+    sessions = memoryCollection();
+    products = memoryCollection();
+    sales = memoryCollection();
+    console.error("MongoDB did not connect (" + e.message + "). The site is open anyway. Accounts and uploads stay in memory until this server stops.");
+  }
   await shops.createIndex({ key: 1 }, { unique: true });
   await sessions.createIndex({ createdAt: 1 }, { expireAfterSeconds: 7 * 86400 });
   await sessions.createIndex({ token: 1 });
@@ -27,6 +59,7 @@ const keyOf = n => String(n || "").trim().toLowerCase();
   const app = express();
   app.use(express.json({ limit: "30mb" }));
   app.use(express.static(__dirname + "/public"));
+  app.get("/api/status", (req, res) => res.json({ storage: memory ? "memory" : "mongodb" }));
 
   const wrap = fn => (req, res) => fn(req, res).catch(e => { console.error(e); res.status(500).json({ error: "Server error" }); });
   const shopOut = s => ({ name: s.name, set: s.settings || null });

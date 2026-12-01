@@ -4,69 +4,69 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Shelf Price for Clothing Shops</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#EDF1EE;--surface:#fff;--ink:#14302B;--mute:#566B66;--line:#CBD6D1;--tag:#F2C94C;--tagink:#3A2F00;--bad:#B3261E;--good:#1E7A4F;--warn:#8F5600;--c2:#4E7A70;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1A18;--surface:#162623;--ink:#E6F0EC;--mute:#93A8A2;--line:#2B403B;--tag:#E2B93B;--tagink:#2A2100;--bad:#FF8A80;--good:#6FD3A0;--warn:#F2B35A;--c2:#7FB0A4;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0F1A18;--surface:#162623;--ink:#E6F0EC;--mute:#93A8A2;--line:#2B403B;--tag:#E2B93B;--tagink:#2A2100;--bad:#FF8A80;--good:#6FD3A0;--warn:#F2B35A;--c2:#7FB0A4;color-scheme:dark}
+:root{--bg:#f5f5f7;--surface:#fff;--ink:#1d1d1f;--mute:#6e6e73;--line:#d2d2d7;--fill:#1d1d1f;--onfill:#fff;--track:#e8e8ed;--seg:#fff;--bad:#1d1d1f;--good:#1d1d1f;--warn:#6e6e73;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--surface:#1d1d1f;--ink:#f5f5f7;--mute:#a1a1a6;--line:#424245;--fill:#f5f5f7;--onfill:#000;--track:#2c2c2e;--seg:#3a3a3c;--bad:#f5f5f7;--good:#f5f5f7;--warn:#a1a1a6;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--surface:#1d1d1f;--ink:#f5f5f7;--mute:#a1a1a6;--line:#424245;--fill:#f5f5f7;--onfill:#000;--track:#2c2c2e;--seg:#3a3a3c;--bad:#f5f5f7;--good:#f5f5f7;--warn:#a1a1a6;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.45}
-main{max-width:1100px;margin:0 auto;padding:24px 18px 60px}
-h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 6px;font-weight:800;letter-spacing:-.02em}
-h2{font-size:18px;margin:26px 0 10px;font-weight:600}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;font-size:17px;line-height:1.47;letter-spacing:-.022em;-webkit-font-smoothing:antialiased}
+main{max-width:1100px;margin:0 auto;padding:48px 22px 80px}
+h1{font-size:clamp(40px,6vw,56px);line-height:1.07;margin:0 0 8px;font-weight:600;letter-spacing:-.03em}
+h2{font-size:28px;margin:32px 0 12px;font-weight:600;letter-spacing:-.02em}
 .lede,.mute{color:var(--mute)}
-.lede{margin:0 0 20px;max-width:60ch}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
-.narrow{max-width:420px;margin:0 auto}
-label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);margin-bottom:12px}
-input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;width:100%;min-width:0}
-input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,tr[tabindex]:focus-visible{outline:2px solid var(--c2);outline-offset:2px}
-.btn{font:inherit;font-weight:600;background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:9px 16px;cursor:pointer}
-.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
-.tabs{display:flex;gap:8px;margin-bottom:14px}
-.tabs .btn{flex:1}
-.tabs .btn.off{background:none;color:var(--ink);border:1px solid var(--line)}
-.err{color:var(--bad);font-size:13px;min-height:18px;margin:4px 0 10px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
-.top .r{display:flex;gap:8px;align-items:center}
-.req{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0}
-.req div{border-left:4px solid var(--tag);padding-left:10px;font-size:13px}
-.req code{font-size:12px;color:var(--mute);word-break:break-word}
-.files{margin:10px 0;font-size:14px}.files li{margin:2px 0}
-.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
-.sum div{min-width:0;border-left:4px solid var(--tag);padding:2px 0 2px 12px}
-.sum b{display:block;font-size:26px;font-weight:800;overflow-wrap:anywhere}.sum span{color:var(--mute);font-size:13px}
-.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.lede{margin:0 0 28px;max-width:38ch;font-size:19px}
+.panel{background:var(--surface);border:0;border-radius:20px;padding:28px 24px}
+.narrow{max-width:420px;margin:12px auto 0}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:15px;color:var(--mute);margin-bottom:14px}
+input,select{font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:0;border-radius:12px;padding:12px 14px;width:100%;min-width:0;min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,tr[tabindex]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.btn{font:inherit;font-weight:400;font-size:17px;background:var(--fill);color:var(--onfill);border:0;border-radius:980px;padding:11px 22px;min-height:44px;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.tabs{display:flex;gap:0;margin-bottom:22px;background:var(--track);padding:3px;border-radius:980px}
+.tabs .btn{flex:1;background:transparent;color:var(--ink);border:0;box-shadow:none}
+.tabs .btn.off{background:transparent;color:var(--mute);border:0}
+.tabs .btn:not(.off){background:var(--seg);color:var(--ink)}
+.err{color:var(--ink);font-weight:600;font-size:15px;min-height:18px;margin:4px 0 10px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.top .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.req{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:16px 0}
+.req div{border:0;padding:16px;background:var(--bg);border-radius:14px;font-size:15px}
+.req code{font-size:15px;color:var(--mute);word-break:break-word}
+.files{margin:12px 0;padding-left:18px}.files li{margin:4px 0}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:22px}
+.sum div{min-width:0;border:0;padding:0}
+.sum b{display:block;font-size:32px;font-weight:600;letter-spacing:-.03em;line-height:1.1;max-width:100%;overflow-wrap:anywhere;word-break:break-all}.sum span{color:var(--mute);font-size:15px}
+.scroll{overflow-x:auto;border:0;border-radius:20px;background:var(--surface)}
 table{border-collapse:collapse;width:100%}
-th{font-size:15px;font-weight:600;color:var(--mute);text-align:left;padding:12px;border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:15px;font-weight:600;color:var(--mute);text-align:left;padding:16px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
 tr:last-child td{border-bottom:0}
-tr.click{cursor:pointer}tr.click:hover td{background:color-mix(in srgb,var(--tag) 14%,transparent)}
-.pn{font-weight:600;background:none;border:0;color:var(--ink);cursor:pointer;font:inherit;font-weight:600;text-align:left;padding:4px 0;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-decoration-color:var(--tag);text-decoration-thickness:3px;text-underline-offset:3px}
-.rk{font-weight:800;color:var(--mute);width:36px}
-.mini{display:inline-block;height:8px;border-radius:4px;background:var(--c2);vertical-align:middle}
-.st{font-weight:600;font-size:13px;white-space:nowrap}.st.bad{color:var(--bad)}.st.warn{color:var(--warn)}.st.good{color:var(--good)}
-.tag{display:inline-block;background:var(--tag);color:var(--tagink);font-weight:800;font-size:20px;padding:3px 12px 3px 18px;clip-path:polygon(10px 0,100% 0,100% 100%,10px 100%,0 50%)}
-.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:14px 0}
+tr.click{cursor:pointer}tr.click:hover td{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.pn{font-weight:600;background:none;border:0;color:var(--ink);cursor:pointer;font:inherit;font-weight:600;text-align:left;padding:4px 0;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-decoration-color:var(--ink);text-decoration-thickness:1px;text-underline-offset:3px}
+.rk{font-weight:600;color:var(--mute);width:36px}
+.mini{display:inline-block;height:6px;border-radius:980px;background:var(--ink);vertical-align:middle}
+.st{font-weight:600;font-size:15px;white-space:nowrap}.st.bad{color:var(--bad)}.st.warn{color:var(--warn)}.st.good{color:var(--good)}
+.tag{display:block;background:none;color:var(--ink);font-weight:600;font-size:48px;letter-spacing:-.03em;line-height:1;padding:0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:18px;margin:22px 0}
 .grid3 div{min-width:0}
-.grid3 b{display:block;font-size:22px;font-weight:800;overflow-wrap:anywhere}.grid3 span{font-size:13px;color:var(--mute)}
-.advice{margin:12px 0 0;padding:12px 14px;border-left:4px solid var(--tag);background:var(--bg);border-radius:0 8px 8px 0}
-.decision{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:2px 0 4px}
+.grid3 b{display:block;font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1.1;max-width:100%;overflow-wrap:anywhere;word-break:break-all}.grid3 span{font-size:15px;color:var(--mute)}
+.advice{margin:0;padding:16px 18px;border:0;background:var(--bg);border-radius:14px}
+.decision{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin:8px 0 4px}
 .decision .advice,.limit{margin:0;max-width:62ch}
-.rank-note{font-weight:400;font-size:15px}
-.check{margin-top:8px;padding-top:12px;border-top:1px solid var(--line)}
+.rank-note{font-weight:400;font-size:17px}
+.check{margin-top:8px;padding-top:16px;border-top:1px solid var(--line)}
 .check summary{font-weight:600;cursor:pointer}
-.check-body{margin-top:10px}
+.check-body{margin-top:12px}
 .check-body p{margin:0 0 8px;max-width:68ch}
-.check-body dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px 16px;margin:0}
+.check-body dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px 16px;margin:0}
 .check-body dt{color:var(--mute);font-size:15px}
-.check-body dd{margin:0;font-weight:600}
+.check-body dd{margin:4px 0 0;font-weight:600}
 #v-dash .btn{min-height:44px}
-#v-dash .sum span,#v-dash .grid3 span,#v-dash label.f,#v-dash .st{font-size:15px}
-.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.hot{font-size:11px;font-weight:800;background:var(--tag);color:var(--tagink);border-radius:4px;padding:1px 6px;margin-left:6px}
-.steps{color:var(--mute);font-size:13px;margin-bottom:6px}.big{font-size:22px;font-weight:600;margin:0 0 4px}.row{display:flex;gap:8px;margin-top:6px}.row .btn{flex:1}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.hot{font-size:12px;font-weight:600;background:var(--fill);color:var(--onfill);border-radius:980px;padding:2px 8px;margin-left:6px}
+.steps{color:var(--mute);font-size:15px;margin-bottom:8px}.big{font-size:28px;font-weight:600;letter-spacing:-.02em;margin:0 0 8px}.row{display:flex;gap:8px;margin-top:8px}.row .btn{flex:1}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -82,7 +82,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:color-mix(in srgb,var(--tag
   <label class="f" id="a-c" hidden>Confirm password<input id="a-pw2" type="password" autocomplete="new-password"></label>
   <div class="err" id="a-err" role="alert"></div>
   <button class="btn" id="a-go" style="width:100%">Log in</button>
-  <p class="mute" style="font-size:12px;margin:12px 0 0">Your account and uploaded data are saved in your shop’s MongoDB database. Passwords are hashed, never saved as typed.</p>
+  <p class="mute" id="store-note" style="font-size:15px;margin:12px 0 0">Your account and uploaded data are saved in your shop’s MongoDB database. Passwords are hashed, never saved as typed.</p>
 </section>
 
 <section id="v-setup" class="panel narrow" hidden>
@@ -410,7 +410,13 @@ async function exportXlsx(){
   catch(e){if(e&&e.code!=="declined")msg.textContent="The report couldn’t be saved ("+(e.code||"error")+")."}
 }
 $("xl").onclick=exportXlsx;
-(async()=>{if(TOKEN){try{await enter((await api("GET","/me")).shop);return}catch(e){}}show("auth")})();
+(async()=>{
+  fetch(API+"/status").then(r=>r.json()).then(s=>{
+    if(s.storage==="memory")$("store-note").textContent="MongoDB isn’t connected. This run keeps the shop in memory on this computer, and it is cleared when the server stops. Passwords are still hashed, never saved as typed.";
+  }).catch(()=>{});
+  if(TOKEN){try{await enter((await api("GET","/me")).shop);return}catch(e){}}
+  show("auth");
+})();
 </script>
 </body>
 </html>
